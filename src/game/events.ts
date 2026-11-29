@@ -1,25 +1,54 @@
-
 import { state, addMessage } from './state'
 
-export function gatherWood(): void {
-  state.resources.wood += 1
+const GATHER_COOLDOWN = 5000
 
-  addMessage('You gather a handful of dry branches.')
+let nextGatherTime = 0
 
-  if (state.resources.wood === 3 && !state.discoveries.fire) {
+export function gatherPlants(): boolean {
+  if (Date.now() < nextGatherTime) {
+    return false
+  }
+
+  state.resources.plants += 1
+
+  addMessage('You gather a handful of wild plants.')
+
+  nextGatherTime = Date.now() + GATHER_COOLDOWN
+
+  if (
+    state.resources.plants >= 3 &&
+    !state.discoveries.fire
+  ) {
     state.discoveries.fire = true
 
     addMessage(
-      'You have gathered enough wood. The sun is beginning to set. Perhaps you could make a fire before nightfall.'
+      'You have gathered enough plants. The sun is beginning to set. Perhaps you could make a fire before nightfall.'
     )
   }
+
+  return true
+}
+
+export function getGatherProgress(): number {
+  if (nextGatherTime === 0) return 1
+
+  const remaining = Math.max(
+    0,
+    nextGatherTime - Date.now()
+  )
+
+  return 1 - remaining / GATHER_COOLDOWN
+}
+
+export function isGatheringAvailable(): boolean {
+  return Date.now() >= nextGatherTime
 }
 
 export function lightFire(): void {
-  if (state.resources.wood < 3) return
+  if (state.resources.plants < 3) return
   if (state.world.fireLit) return
 
-  state.resources.wood -= 3
+  state.resources.plants -= 3
   state.world.fireLit = true
 
   addMessage(

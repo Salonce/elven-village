@@ -5,7 +5,7 @@ export interface GameMessage {
 
 export const state = {
   resources: {
-    wood: 0,
+    plants: 0,
   },
 
   discoveries: {
@@ -29,7 +29,6 @@ export function addMessage(text: string): void {
     text,
   })
 
-  // Remove oldest messages when there are more than 5
   if (state.messages.length > MAX_MESSAGES) {
     state.messages.shift()
   }
