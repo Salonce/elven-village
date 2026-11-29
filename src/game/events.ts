@@ -1,19 +1,22 @@
-import { state, addMessage } from './state'
 
-const GATHER_COOLDOWN = 5000
+import { state, addMessage } from './state'
+import { getGatheringCooldown } from './upgrades'
 
 let nextGatherTime = 0
+let currentGatherCooldown = 5000
 
 export function gatherPlants(): boolean {
   if (Date.now() < nextGatherTime) {
     return false
   }
 
+  currentGatherCooldown = getGatheringCooldown()
+
   state.resources.plants += 1
 
   addMessage('You gather a handful of wild plants.')
 
-  nextGatherTime = Date.now() + GATHER_COOLDOWN
+  nextGatherTime = Date.now() + currentGatherCooldown
 
   if (
     state.resources.plants >= 3 &&
@@ -37,7 +40,10 @@ export function getGatherProgress(): number {
     nextGatherTime - Date.now()
   )
 
-  return 1 - remaining / GATHER_COOLDOWN
+  return Math.min(
+    1,
+    1 - remaining / currentGatherCooldown
+  )
 }
 
 export function isGatheringAvailable(): boolean {

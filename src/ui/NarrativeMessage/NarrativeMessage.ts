@@ -1,3 +1,4 @@
+
 import './NarrativeMessage.css'
 
 export function NarrativeMessage(text: string): string {

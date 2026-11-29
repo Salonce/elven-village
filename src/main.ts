@@ -1,3 +1,4 @@
+
 import './style.css'
 
 import { addMessage } from './game/state'
@@ -8,6 +9,12 @@ import {
   getGatherProgress,
   isGatheringAvailable,
 } from './game/events'
+
+import {
+  eatPlants,
+  getBoostTimeRemaining,
+  hasGatheringBoost,
+} from './game/upgrades'
 
 import { render } from './ui/render'
 
@@ -41,6 +48,10 @@ document.addEventListener('click', (event) => {
       gatherPlants()
       break
 
+    case 'eat':
+      eatPlants()
+      break
+
     case 'fire':
       lightFire()
       break
@@ -49,20 +60,47 @@ document.addEventListener('click', (event) => {
   render()
 })
 
-// Update gathering progress without rebuilding the interface
+// Update progress and temporary effects
 setInterval(() => {
-  const button = document.querySelector<HTMLButtonElement>(
+  const gatherButton = document.querySelector<HTMLButtonElement>(
     '[data-action="gather"]'
   )
 
-  if (!button) return
+  if (gatherButton) {
+    const progress = getGatherProgress() * 100
 
-  const progress = getGatherProgress() * 100
+    gatherButton.style.setProperty(
+      '--progress',
+      `${progress}%`
+    )
 
-  button.style.setProperty(
-    '--progress',
-    `${progress}%`
+    gatherButton.disabled = !isGatheringAvailable()
+  }
+
+  // Refresh the interface when the boost expires
+  const boosted = hasGatheringBoost()
+
+  if (boosted !== previousBoostedState) {
+    previousBoostedState = boosted
+    render()
+  }
+
+  // Update remaining boost time
+  const eatButton = document.querySelector<HTMLButtonElement>(
+    '[data-action="eat"]'
   )
 
-  button.disabled = !isGatheringAvailable()
-}, 50)
+  if (eatButton && boosted) {
+    const remaining = Math.ceil(
+      (getBoostTimeRemaining()) / 1000
+    )
+
+    const cost = eatButton.querySelector('.action-cost')
+
+    if (cost) {
+      cost.textContent = `${remaining}s remaining`
+    }
+  }
+}, 100)
+
+let previousBoostedState = hasGatheringBoost()

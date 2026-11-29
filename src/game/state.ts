@@ -1,3 +1,4 @@
+
 export interface GameMessage {
   id: number
   text: string
@@ -14,6 +15,10 @@ export const state = {
 
   world: {
     fireLit: false,
+  },
+
+  effects: {
+    gatheringBoostUntil: 0,
   },
 
   messages: [] as GameMessage[],
