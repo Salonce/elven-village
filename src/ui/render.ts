@@ -46,23 +46,11 @@ export function render(): void {
 
   app.innerHTML = `
     <main class="game">
-
-      <header class="game-header">
-        <h1 class="game-title">Untitled</h1>
-        <div class="title-divider"></div>
-      </header>
-
       <section class="narrative">
         ${messages}
       </section>
 
       <section class="actions">
-
-        <div class="actions-heading">
-          <span class="actions-eyebrow">SURVIVAL</span>
-          <h2>What will you do?</h2>
-        </div>
-
         <button
           class="action-button primary-action gather-button"
           data-action="gather"
