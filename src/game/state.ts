@@ -4,7 +4,7 @@ export interface GameMessage {
   text: string
 }
 
-export type LocationId = 'plains'
+export type LocationId = 'plains' | 'forest'
 
 export const state = {
   resources: {

@@ -53,8 +53,8 @@ document.addEventListener('click', (event) => {
   // Location selection
   const location = button.dataset.location
 
-  if (location === 'plains') {
-    selectLocation('plains')
+  if (location === 'plains' || location === 'forest') {
+    selectLocation(location)
     render()
     return
   }

@@ -34,6 +34,7 @@ export function render(): void {
     getBoostTimeRemaining() / 1000
   )
 
+  // Actions available in the selected location
   const locationActions =
     state.currentLocation === 'plains'
       ? `
@@ -48,21 +49,6 @@ export function render(): void {
           <span class="action-content">
             <span class="action-name">
               Gather plants
-            </span>
-          </span>
-        </button>
-
-        <button
-          class="action-button primary-action gather-button"
-          data-action="gather-wood"
-          style="--progress: ${progress}%"
-          ${disabled ? 'disabled' : ''}
-        >
-          <span class="button-progress"></span>
-
-          <span class="action-content">
-            <span class="action-name">
-              Gather wood
             </span>
           </span>
         </button>
@@ -83,18 +69,41 @@ export function render(): void {
           </span>
         </button>
       `
-      : ''
+      : state.currentLocation === 'forest'
+        ? `
+          <button
+            class="action-button primary-action gather-button"
+            data-action="gather-wood"
+            style="--progress: ${progress}%"
+            ${disabled ? 'disabled' : ''}
+          >
+            <span class="button-progress"></span>
+
+            <span class="action-content">
+              <span class="action-name">
+                Gather wood
+              </span>
+            </span>
+          </button>
+        `
+        : ''
 
   app.innerHTML = `
     <main class="game">
+
+      <!-- Story messages -->
 
       <section class="main-messages narrative">
         ${mainMessages}
       </section>
 
+      <!-- Location actions -->
+
       <section class="actions">
         ${locationActions}
       </section>
+
+      <!-- Location selector -->
 
       <aside class="locations narrative">
 
@@ -110,13 +119,27 @@ export function render(): void {
             Plains
           </button>
 
+          <button
+            class="location-button ${
+              state.currentLocation === 'forest' ? 'selected' : ''
+            }"
+            data-location="forest"
+            aria-pressed="${state.currentLocation === 'forest'}"
+          >
+            Forest
+          </button>
+
         </div>
 
       </aside>
 
+      <!-- Recent action messages -->
+
       <section class="action-messages narrative">
         ${actionMessages}
       </section>
+
+      <!-- Resources -->
 
       <footer class="resources">
 
