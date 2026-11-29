@@ -4,37 +4,49 @@ export interface GameMessage {
   text: string
 }
 
+export type LocationId = 'plains'
+
 export const state = {
   resources: {
     plants: 0,
+    wood: 0,
   },
 
-  discoveries: {
-    fire: false,
-  },
-
-  world: {
-    fireLit: false,
-  },
+  currentLocation: 'plains' as LocationId,
 
   effects: {
     gatheringBoostUntil: 0,
   },
 
-  messages: [] as GameMessage[],
+  mainMessages: [] as GameMessage[],
+  actionMessages: [] as GameMessage[],
 }
 
 let nextMessageId = 0
 
-const MAX_MESSAGES = 5
+export function selectLocation(location: LocationId): void {
+  state.currentLocation = location
+}
 
-export function addMessage(text: string): void {
-  state.messages.push({
+export function addMessage(
+  text: string,
+  type: 'main' | 'action' = 'action'
+): void {
+  const message = {
     id: nextMessageId++,
     text,
-  })
+  }
 
-  if (state.messages.length > MAX_MESSAGES) {
-    state.messages.shift()
+  const messages =
+    type === 'main'
+      ? state.mainMessages
+      : state.actionMessages
+
+  messages.push(message)
+
+  const maxMessages = type === 'main' ? 3 : 2
+
+  if (messages.length > maxMessages) {
+    messages.shift()
   }
 }

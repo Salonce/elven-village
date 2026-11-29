@@ -1,46 +1,65 @@
 
 import './style.css'
 
-import { addMessage } from './game/state'
+import {
+  addMessage,
+  selectLocation,
+} from './game/state'
 
 import {
   gatherPlants,
-  lightFire,
+  gatherWood,
   getGatherProgress,
   isGatheringAvailable,
 } from './game/events'
 
 import {
   eatPlants,
-  getBoostTimeRemaining,
   hasGatheringBoost,
+  getBoostTimeRemaining,
 } from './game/upgrades'
 
 import { render } from './ui/render'
 
-// Initial story message
-addMessage(`
-  You wake up in the middle of nowhere.
+// Initial story messages
+addMessage(
+  'You wake up in the middle of nowhere.',
+  'main'
+)
 
-  Endless plains stretch out in every direction.
-  The wind moves gently through the tall grass.
+addMessage(
+  'Endless plains stretch out in every direction.',
+  'main'
+)
 
-  You don't remember how you got here.
-`)
+addMessage(
+  'The wind moves gently through the tall grass. You don’t remember how you got here.',
+  'main'
+)
 
 // Initial render
 render()
 
-// Handle button clicks
+// Handle clicks
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return
 
   const button = event.target.closest<HTMLButtonElement>(
-    '[data-action]'
+    'button'
   )
 
   if (!button || button.disabled) return
 
+  // Location selection
+  const location = button.dataset.location
+
+  if (location === 'plains') {
+    selectLocation('plains')
+    render()
+    return
+  }
+
+  // Action selection
   const action = button.dataset.action
 
   switch (action) {
@@ -48,36 +67,43 @@ document.addEventListener('click', (event) => {
       gatherPlants()
       break
 
+    case 'gather-wood':
+      gatherWood()
+      break
+
     case 'eat':
       eatPlants()
       break
 
-    case 'fire':
-      lightFire()
-      break
+    default:
+      return
   }
 
   render()
 })
 
+// Track boost state
+let previousBoostedState = hasGatheringBoost()
+
 // Update progress and temporary effects
 setInterval(() => {
-  const gatherButton = document.querySelector<HTMLButtonElement>(
-    '[data-action="gather"]'
+  const gatherButtons = document.querySelectorAll<HTMLButtonElement>(
+    '[data-action="gather"], [data-action="gather-wood"]'
   )
 
-  if (gatherButton) {
-    const progress = getGatherProgress() * 100
+  const progress = getGatherProgress() * 100
+  const disabled = !isGatheringAvailable()
 
-    gatherButton.style.setProperty(
+  gatherButtons.forEach(button => {
+    button.style.setProperty(
       '--progress',
       `${progress}%`
     )
 
-    gatherButton.disabled = !isGatheringAvailable()
-  }
+    button.disabled = disabled
+  })
 
-  // Refresh the interface when the boost expires
+  // Refresh interface when boost expires
   const boosted = hasGatheringBoost()
 
   if (boosted !== previousBoostedState) {
@@ -92,7 +118,7 @@ setInterval(() => {
 
   if (eatButton && boosted) {
     const remaining = Math.ceil(
-      (getBoostTimeRemaining()) / 1000
+      getBoostTimeRemaining() / 1000
     )
 
     const cost = eatButton.querySelector('.action-cost')
@@ -102,5 +128,3 @@ setInterval(() => {
     }
   }
 }, 100)
-
-let previousBoostedState = hasGatheringBoost()

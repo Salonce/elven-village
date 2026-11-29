@@ -17,7 +17,11 @@ export function render(): void {
 
   if (!app) return
 
-  const messages = state.messages
+  const mainMessages = state.mainMessages
+    .map(message => NarrativeMessage(message.text))
+    .join('')
+
+  const actionMessages = state.actionMessages
     .map(message => NarrativeMessage(message.text))
     .join('')
 
@@ -30,27 +34,9 @@ export function render(): void {
     getBoostTimeRemaining() / 1000
   )
 
-  const fireButton =
-    state.discoveries.fire && !state.world.fireLit
+  const locationActions =
+    state.currentLocation === 'plains'
       ? `
-        <button
-          class="action-button secondary-action"
-          data-action="fire"
-        >
-          <span class="action-icon">🔥</span>
-          <span>Light a fire</span>
-          <span class="action-cost">3 plants</span>
-        </button>
-      `
-      : ''
-
-  app.innerHTML = `
-    <main class="game">
-      <section class="narrative">
-        ${messages}
-      </section>
-
-      <section class="actions">
         <button
           class="action-button primary-action gather-button"
           data-action="gather"
@@ -60,14 +46,23 @@ export function render(): void {
           <span class="button-progress"></span>
 
           <span class="action-content">
-            <span class="action-icon">🌿</span>
-
             <span class="action-name">
               Gather plants
             </span>
+          </span>
+        </button>
 
-            <span class="action-description">
-              Collect wild plants from the plains
+        <button
+          class="action-button primary-action gather-button"
+          data-action="gather-wood"
+          style="--progress: ${progress}%"
+          ${disabled ? 'disabled' : ''}
+        >
+          <span class="button-progress"></span>
+
+          <span class="action-content">
+            <span class="action-name">
+              Gather wood
             </span>
           </span>
         </button>
@@ -77,8 +72,6 @@ export function render(): void {
           data-action="eat"
           ${state.resources.plants < 2 ? 'disabled' : ''}
         >
-          <span class="action-icon">🍃</span>
-
           <span>
             ${boosted ? 'Eat again' : 'Eat plants'}
           </span>
@@ -89,19 +82,56 @@ export function render(): void {
               : '2 plants'}
           </span>
         </button>
+      `
+      : ''
 
-        ${fireButton}
+  app.innerHTML = `
+    <main class="game">
 
+      <section class="main-messages narrative">
+        ${mainMessages}
+      </section>
+
+      <section class="actions">
+        ${locationActions}
+      </section>
+
+      <aside class="locations narrative">
+
+        <div class="location-list">
+
+          <button
+            class="location-button ${
+              state.currentLocation === 'plains' ? 'selected' : ''
+            }"
+            data-location="plains"
+            aria-pressed="${state.currentLocation === 'plains'}"
+          >
+            Plains
+          </button>
+
+        </div>
+
+      </aside>
+
+      <section class="action-messages narrative">
+        ${actionMessages}
       </section>
 
       <footer class="resources">
+
         <div class="resource-item">
           <span class="resource-icon">🌿</span>
           <span class="resource-name">Plants</span>
-          <span class="resource-value">
-            ${state.resources.plants}
-          </span>
+          <span class="resource-value">${state.resources.plants}</span>
         </div>
+
+        <div class="resource-item">
+          <span class="resource-icon">🪵</span>
+          <span class="resource-name">Wood</span>
+          <span class="resource-value">${state.resources.wood}</span>
+        </div>
+
       </footer>
 
     </main>

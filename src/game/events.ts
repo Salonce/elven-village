@@ -5,29 +5,45 @@ import { getGatheringCooldown } from './upgrades'
 let nextGatherTime = 0
 let currentGatherCooldown = 5000
 
+function canGather(): boolean {
+  return Date.now() >= nextGatherTime
+}
+
+function startGathering(): void {
+  currentGatherCooldown = getGatheringCooldown()
+  nextGatherTime = Date.now() + currentGatherCooldown
+}
+
 export function gatherPlants(): boolean {
-  if (Date.now() < nextGatherTime) {
+  if (!canGather()) {
     return false
   }
 
-  currentGatherCooldown = getGatheringCooldown()
-
   state.resources.plants += 1
 
-  addMessage('You gather a handful of wild plants.')
+  addMessage(
+    'You gather a handful of wild plants.',
+    'action'
+  )
 
-  nextGatherTime = Date.now() + currentGatherCooldown
+  startGathering()
 
-  if (
-    state.resources.plants >= 3 &&
-    !state.discoveries.fire
-  ) {
-    state.discoveries.fire = true
+  return true
+}
 
-    addMessage(
-      'You have gathered enough plants. The sun is beginning to set. Perhaps you could make a fire before nightfall.'
-    )
+export function gatherWood(): boolean {
+  if (!canGather()) {
+    return false
   }
+
+  state.resources.wood += 1
+
+  addMessage(
+    'You gather a piece of wood.',
+    'action'
+  )
+
+  startGathering()
 
   return true
 }
@@ -47,21 +63,5 @@ export function getGatherProgress(): number {
 }
 
 export function isGatheringAvailable(): boolean {
-  return Date.now() >= nextGatherTime
-}
-
-export function lightFire(): void {
-  if (state.resources.plants < 3) return
-  if (state.world.fireLit) return
-
-  state.resources.plants -= 3
-  state.world.fireLit = true
-
-  addMessage(
-    'A small fire begins to burn. Its warmth offers some comfort against the open plains.'
-  )
-
-  addMessage(
-    'The darkness slowly approaches, but at least you have a source of light.'
-  )
+  return canGather()
 }

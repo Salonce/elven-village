@@ -15,89 +15,104 @@ body {
   min-height: 100vh;
 }
 
-/* Main layout */
+/* Main centered layout */
 
 .game {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  width: 100%;
-  background: #ffffff;
+  width: fit-content;
+  max-width: calc(100% - 48px);
+  min-height: 0;
+
+  margin: 0 auto;
+  padding: 0;
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr);
-  grid-template-rows: 1fr auto 1fr;
-  align-items: center;
+  grid-template-columns: 210px 280px 210px;
+  grid-template-rows: 220px 130px;
+  column-gap: 32px;
+  row-gap: 18px;
 
-  padding: 60px 7% 100px;
+  align-items: start;
 }
 
-/* Narrative */
+/* Narrative windows */
 
 .narrative {
+  background: #edf2e8;
+  border: 1px solid #dfe8d7;
+  border-radius: 6px;
+  padding: 8px 12px;
+  gap: 0;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+/* Main story messages */
+
+.main-messages {
   grid-column: 1;
-  grid-row: 2;
-  justify-self: end;
-  align-self: center;
+  grid-row: 1;
 
   display: flex;
   flex-direction: column;
-  gap: 0;
 
+  width: 210px;
+  height: 220px;
+}
+
+/* Individual messages */
+
+.narrative-message {
   width: 100%;
-  max-width: 270px;
-  max-height: 300px;
+  max-width: 420px;
 
-  overflow-y: auto;
-  overflow-x: hidden;
+  margin: 0;
+  padding: 12px 4px;
 
-  padding: 8px 14px;
-  margin-right: 55px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 
-  background: #f2f6ef;
-  border: 1px solid #e3ebdf;
-  border-radius: 6px;
-
-  transform: translateY(-30px);
+  animation: narrativeAppear 0.3s ease both;
 }
 
-.narrative::-webkit-scrollbar {
-  width: 4px;
+.narrative-message__text {
+  margin: 0;
+
+  color: #777777;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+
+  white-space: pre-line;
 }
 
-.narrative::-webkit-scrollbar-thumb {
-  background: #dddddd;
-  border-radius: 4px;
+.main-messages .narrative-message {
+  flex-shrink: 0;
 }
 
 /* Main actions */
 
 .actions {
   grid-column: 2;
-  grid-row: 2;
-  justify-self: center;
-  align-self: center;
+  grid-row: 1;
 
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
 
-  width: 100%;
+  width: 280px;
+  height: 220px;
+
   text-align: center;
-
-  transform: translateY(-30px);
-}
-
-.actions-heading {
-  margin-bottom: 10px;
-}
-
-.actions-heading h2 {
-  margin: 10px 0 0;
-  color: #333333;
-  font-size: 21px;
-  font-weight: 400;
 }
 
 /* Buttons */
@@ -109,11 +124,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
 
   width: 100%;
-  min-height: 42px;
-  padding: 9px 14px;
+  min-height: 36px;
+  padding: 7px 10px;
 
   border: 1px solid #e8e8e8;
   border-radius: 5px;
@@ -122,7 +137,7 @@ body {
   color: #555555;
 
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
 
   transition:
@@ -143,7 +158,14 @@ body {
 }
 
 .primary-action {
-  min-height: 48px;
+  min-height: 40px;
+}
+
+/* Gathering buttons */
+
+.gather-button {
+  width: 130px;
+  max-width: 100%;
 }
 
 .action-content {
@@ -158,27 +180,23 @@ body {
   text-align: center;
 }
 
-.action-icon {
-  display: none;
-}
-
 .action-name {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
-}
-
-.action-description {
-  display: none;
 }
 
 .action-cost {
   color: #aaaaaa;
-  font-size: 11px;
+  font-size: 10px;
 }
 
+/* Eat plants button */
+
 .secondary-action {
-  min-height: 38px;
-  font-size: 12px;
+  width: 130px;
+  max-width: 100%;
+  min-height: 34px;
+  font-size: 11px;
 }
 
 /* Gathering progress */
@@ -198,26 +216,97 @@ body {
   z-index: 1;
 }
 
-/* Resources / Inventory */
+/* Location selector */
 
-.resources {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: center;
-  align-self: center;
+.locations {
+  grid-column: 3;
+  grid-row: 1;
+
+  width: 210px;
+  height: 220px;
 
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-direction: column;
+}
 
+.location-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.location-button {
   width: 100%;
-  margin-top: 250px;
+  padding: 10px 8px;
+
+  border: 1px solid transparent;
+  border-radius: 4px;
+
+  background: transparent;
+  color: #777777;
+
+  font-family: Georgia, serif;
+  font-size: 13px;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.location-button:hover {
+  background: #f4f6f1;
+}
+
+.location-button.selected {
+  background: #e2e9dc;
+  border-color: #d7e0d0;
+  color: #555d50;
+}
+
+/* Recent action messages */
+
+.action-messages {
+  grid-column: 1;
+  grid-row: 2;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 210px;
+  height: 130px;
+}
+
+.action-messages .narrative-message {
+  padding: 3px 4px;
+  flex-shrink: 0;
+}
+
+/* Resources */
+
+.resources {
+  grid-column: 3;
+  grid-row: 2;
+
+  align-self: end;
+  justify-self: end;
+
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 18px;
+
+  width: 210px;
+  min-height: 40px;
 }
 
 .resource-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
 }
 
 .resource-icon {
@@ -237,46 +326,81 @@ body {
   font-weight: 600;
 }
 
+/* Animation */
+
+@keyframes narrativeAppear {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Mobile */
 
-@media (max-width: 900px) {
+@media (max-width: 850px) {
   .game {
+    position: static;
+    transform: none;
+
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+
+    margin: 0;
+    padding: 40px 24px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 24px;
-
-    padding: 80px 24px 50px;
+    gap: 18px;
   }
 
-  .narrative {
-    order: 1;
+  .main-messages,
+  .action-messages,
+  .locations {
     width: 100%;
     max-width: 420px;
-    max-height: 180px;
-    margin: 0;
-    transform: none;
+  }
+
+  .main-messages {
+    height: 180px;
   }
 
   .actions {
-    order: 2;
     width: 100%;
-    max-width: 320px;
-    transform: none;
+    max-width: 280px;
+    height: auto;
+  }
+
+  .action-messages {
+    height: 100px;
+  }
+
+  .locations {
+    height: 120px;
   }
 
   .resources {
-    order: 3;
     width: 100%;
-    margin-top: 0;
+    max-width: 420px;
+    justify-content: flex-end;
   }
 }
 
 /* Accessibility */
 
 @media (prefers-reduced-motion: reduce) {
-  .action-button {
+  .action-button,
+  .location-button {
     transition: none;
+  }
+
+  .narrative-message {
+    animation: none;
   }
 }

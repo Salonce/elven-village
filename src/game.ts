@@ -1,34 +1,51 @@
 
+export interface GameMessage {
+  id: number
+  text: string
+}
+
 export const state = {
-  wood: 0,
-  food: 0,
-  metal: 0,
-  hasForagingHut: false,
+  resources: {
+    plants: 0,
+  },
+
+  discoveries: {
+    fire: false,
+  },
+
+  world: {
+    fireLit: false,
+  },
+
+  effects: {
+    gatheringBoostUntil: 0,
+  },
+
+  mainMessages: [] as GameMessage[],
+  actionMessages: [] as GameMessage[],
 }
 
-// Gathering resources
-export function gather(resource: 'wood' | 'food' | 'metal') {
-  state[resource] += 1
-}
+let nextMessageId = 0
 
-// Purchase a building
-export function buildForagingHut() {
-  if (state.hasForagingHut) return false
-
-  if (state.wood < 10 || state.metal < 5) {
-    return false
+export function addMessage(
+  text: string,
+  type: 'main' | 'action' = 'action'
+): void {
+  const message = {
+    id: nextMessageId++,
+    text,
   }
 
-  state.wood -= 10
-  state.metal -= 5
-  state.hasForagingHut = true
+  const messages =
+    type === 'main'
+      ? state.mainMessages
+      : state.actionMessages
 
-  return true
-}
+  messages.push(message)
 
-// Passive production
-export function produceResources() {
-  if (state.hasForagingHut) {
-    state.food += 1
+  const maxMessages = type === 'main' ? 3 : 2
+
+  if (messages.length > maxMessages) {
+    messages.shift()
   }
 }
