@@ -4,43 +4,43 @@ import './style.css'
 import {
   addMessage,
   selectLocation,
-} from './game/state'
+} from './engine/state'
 
 import {
   gatherPlants,
   gatherWood,
   getGatherProgress,
   isGatheringAvailable,
-} from './game/events'
+} from './engine/events'
 
 import {
   eatPlants,
   hasGatheringBoost,
   getBoostTimeRemaining,
-} from './game/upgrades'
+} from './engine/upgrades'
 
 import { render } from './ui/render'
 
 // Initial story messages
+
 addMessage(
-  'You wake up in the middle of nowhere.',
-  'main'
+  'You wake up in the middle of nowhere.'
 )
 
 addMessage(
-  'Endless plains stretch out in every direction.',
-  'main'
+  'Endless plains stretch out in every direction.'
 )
 
 addMessage(
-  'The wind moves gently through the tall grass. You don’t remember how you got here.',
-  'main'
+  'The wind moves gently through the tall grass. You don’t remember how you got here.'
 )
 
 // Initial render
+
 render()
 
 // Handle clicks
+
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return
 
@@ -51,6 +51,7 @@ document.addEventListener('click', (event) => {
   if (!button || button.disabled) return
 
   // Location selection
+
   const location = button.dataset.location
 
   if (location === 'plains' || location === 'forest') {
@@ -60,6 +61,7 @@ document.addEventListener('click', (event) => {
   }
 
   // Action selection
+
   const action = button.dataset.action
 
   switch (action) {
@@ -83,9 +85,11 @@ document.addEventListener('click', (event) => {
 })
 
 // Track boost state
+
 let previousBoostedState = hasGatheringBoost()
 
 // Update progress and temporary effects
+
 setInterval(() => {
   const gatherButtons = document.querySelectorAll<HTMLButtonElement>(
     '[data-action="gather"], [data-action="gather-wood"]'
@@ -104,6 +108,7 @@ setInterval(() => {
   })
 
   // Refresh interface when boost expires
+
   const boosted = hasGatheringBoost()
 
   if (boosted !== previousBoostedState) {
@@ -112,6 +117,7 @@ setInterval(() => {
   }
 
   // Update remaining boost time
+
   const eatButton = document.querySelector<HTMLButtonElement>(
     '[data-action="eat"]'
   )

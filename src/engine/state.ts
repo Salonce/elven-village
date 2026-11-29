@@ -2,6 +2,7 @@
 export interface GameMessage {
   id: number
   text: string
+  type: 'normal' | 'event'
 }
 
 export type LocationId = 'plains' | 'forest'
@@ -14,12 +15,19 @@ export const state = {
 
   currentLocation: 'plains' as LocationId,
 
+  discoveries: {
+    fire: false,
+  },
+
+  world: {
+    fireLit: false,
+  },
+
   effects: {
     gatheringBoostUntil: 0,
   },
 
-  mainMessages: [] as GameMessage[],
-  actionMessages: [] as GameMessage[],
+  messages: [] as GameMessage[],
 }
 
 let nextMessageId = 0
@@ -30,23 +38,17 @@ export function selectLocation(location: LocationId): void {
 
 export function addMessage(
   text: string,
-  type: 'main' | 'action' = 'action'
+  type: 'normal' | 'event' = 'normal'
 ): void {
-  const message = {
+  state.messages.push({
     id: nextMessageId++,
     text,
-  }
+    type,
+  })
 
-  const messages =
-    type === 'main'
-      ? state.mainMessages
-      : state.actionMessages
+  const maxMessages = 5
 
-  messages.push(message)
-
-  const maxMessages = type === 'main' ? 3 : 2
-
-  if (messages.length > maxMessages) {
-    messages.shift()
+  if (state.messages.length > maxMessages) {
+    state.messages.shift()
   }
 }

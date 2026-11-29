@@ -21,10 +21,7 @@ export function gatherPlants(): boolean {
 
   state.resources.plants += 1
 
-  addMessage(
-    'You gather a handful of wild plants.',
-    'action'
-  )
+  addMessage('You gather a handful of wild plants.')
 
   startGathering()
 
@@ -38,10 +35,7 @@ export function gatherWood(): boolean {
 
   state.resources.wood += 1
 
-  addMessage(
-    'You gather a piece of wood.',
-    'action'
-  )
+  addMessage('You gather a piece of wood.')
 
   startGathering()
 

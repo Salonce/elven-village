@@ -17,8 +17,7 @@ export function eatPlants(): boolean {
     Date.now() + BOOST_DURATION
 
   addMessage(
-    'You eat some wild plants. You feel energized and can gather faster.',
-    'action'
+    'You eat some wild plants. You feel energized and can gather faster.'
   )
 
   return true
