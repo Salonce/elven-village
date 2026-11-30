@@ -1,3 +1,4 @@
+import { state } from '../engine/state'
 
 const styles = `
   /* Message window */
@@ -77,7 +78,7 @@ const styleElement = document.createElement('style')
 styleElement.textContent = styles
 document.head.appendChild(styleElement)
 
-export function NarrativeMessage(
+function NarrativeMessage(
   text: string,
   type: 'normal' | 'event' = 'normal'
 ): string {
@@ -100,5 +101,19 @@ export function NarrativeMessage(
     <div class="narrative-message ${eventClass}">
       <p class="narrative-message__text">${safeText}</p>
     </div>
+  `
+}
+
+export function Messages(): string {
+  const messages = state.messages
+    .map(message =>
+      NarrativeMessage(message.text, message.type)
+    )
+    .join('')
+
+  return `
+    <section class="main-messages narrative">
+      ${messages}
+    </section>
   `
 }

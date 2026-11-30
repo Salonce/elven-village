@@ -1,6 +1,8 @@
-
-import { state, addMessage } from './state'
-import { getGatheringCooldown } from './upgrades'
+import {
+  increaseResource,
+  addMessage,
+  getGatheringCooldown,
+} from './state'
 
 let nextGatherTime = 0
 let currentGatherCooldown = 5000
@@ -19,7 +21,7 @@ export function gatherPlants(): boolean {
     return false
   }
 
-  state.resources.plants += 1
+  increaseResource('plants', 1)
 
   addMessage('You gather a handful of wild plants.')
 
@@ -33,7 +35,7 @@ export function gatherWood(): boolean {
     return false
   }
 
-  state.resources.wood += 1
+  increaseResource('wood', 1)
 
   addMessage('You gather a piece of wood.')
 

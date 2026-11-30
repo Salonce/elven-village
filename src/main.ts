@@ -1,9 +1,11 @@
-
 import './style.css'
 
 import {
   addMessage,
   selectLocation,
+  eatPlants,
+  hasGatheringBoost,
+  getBoostTimeRemaining,
 } from './engine/state'
 
 import {
@@ -13,13 +15,7 @@ import {
   isGatheringAvailable,
 } from './engine/events'
 
-import {
-  eatPlants,
-  hasGatheringBoost,
-  getBoostTimeRemaining,
-} from './engine/upgrades'
-
-import { render } from './ui/render'
+import { render } from './render'
 
 // Initial story messages
 

@@ -1,5 +1,5 @@
 
-import { Layout } from './Layout'
+import { Layout } from './ui/Layout'
 
 export function render(): void {
   const app = document.querySelector<HTMLDivElement>('#app')
