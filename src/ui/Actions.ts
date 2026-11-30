@@ -161,19 +161,21 @@ export function Actions(): string {
         </span>
       </button>
 
-      <button
-        class="action-button secondary-action"
-        data-action="eat-plants"
-        ${state.resources.plants < 5 ? 'disabled' : ''}
-      >
-        <span>
-          Eat plants
-        </span>
+      ${!state.unlocks.explorePlains ? `
+        <button
+          class="action-button secondary-action"
+          data-action="eat-plants"
+          ${state.resources.plants < 5 ? 'disabled' : ''}
+        >
+          <span>
+            Recover
+          </span>
 
-        <span class="action-cost">
-          5 plants
-        </span>
-      </button>
+          <span class="action-cost">
+            5 plants
+          </span>
+        </button>
+      ` : ''}
 
       ${state.unlocks.explorePlains ? `
         <button

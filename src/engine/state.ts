@@ -41,6 +41,10 @@ export const state = {
     fireLit: false,
   },
 
+  exploration: {
+    plainsAttempted: false,
+  },
+
   messages: [] as GameMessage[],
 }
 
@@ -154,8 +158,6 @@ export function eatPlants(): boolean {
     return false
   }
 
-  addMessage('You munch on sweet strawberries')
-
   if (!state.unlocks.explorePlains) {
     state.unlocks.explorePlains = true
     addMessage('You munch on sweet strawberries.', true)
@@ -176,6 +178,21 @@ export function explorePlains(): boolean {
   if (!decreaseResource('plants', EXPLORE_COST)) {
     return false
   }
+
+  // First exploration attempt
+
+  if (!state.exploration.plainsAttempted) {
+  state.exploration.plainsAttempted = true
+
+  addMessage(
+      "You've wandered around but found nothing. The plains really are endless.",
+      true
+    )
+
+    return true
+  }
+
+  // Existing forest discovery
 
   const forestWasLocked = !state.locations.forest.allowed
 
