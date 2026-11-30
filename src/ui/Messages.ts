@@ -1,9 +1,19 @@
+
 import { state } from '../engine/state'
 
 const styles = `
-  /* Message window */
+  .main-messages {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
 
-  .narrative {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+
+    overflow-y: auto;
+
     background: #f7f7f7;
     border: 1px solid #eeeeee;
     border-radius: 6px;
@@ -11,11 +21,11 @@ const styles = `
     gap: 0;
   }
 
-  /* Individual messages */
-
   .narrative-message {
     width: 100%;
     max-width: 420px;
+    flex-shrink: 0;
+
     margin: 0;
     padding: 12px 4px;
 
@@ -37,8 +47,6 @@ const styles = `
     white-space: pre-line;
   }
 
-  /* Special event messages */
-
   .narrative-message--event {
     background: #f0eee6;
     border: 1px solid #e5e0d2;
@@ -50,8 +58,6 @@ const styles = `
   .narrative-message--event .narrative-message__text {
     color: #655b43;
   }
-
-  /* Animation */
 
   @keyframes narrativeAppear {
     from {
@@ -65,8 +71,6 @@ const styles = `
     }
   }
 
-  /* Accessibility */
-
   @media (prefers-reduced-motion: reduce) {
     .narrative-message {
       animation: none;
@@ -78,11 +82,8 @@ const styleElement = document.createElement('style')
 styleElement.textContent = styles
 document.head.appendChild(styleElement)
 
-function NarrativeMessage(
-  text: string,
-  type: 'normal' | 'event' = 'normal'
-): string {
-  const safeText = text.replace(/[&<>"']/g, char => {
+function escapeHTML(text: string): string {
+  return text.replace(/[&<>"']/g, char => {
     const entities: Record<string, string> = {
       '&': '&amp;',
       '<': '&lt;',
@@ -93,6 +94,13 @@ function NarrativeMessage(
 
     return entities[char]
   })
+}
+
+function NarrativeMessage(
+  text: string,
+  type: 'normal' | 'event'
+): string {
+  const safeText = escapeHTML(text)
 
   const eventClass =
     type === 'event' ? 'narrative-message--event' : ''
@@ -112,7 +120,7 @@ export function Messages(): string {
     .join('')
 
   return `
-    <section class="main-messages narrative">
+    <section class="main-messages">
       ${messages}
     </section>
   `

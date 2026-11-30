@@ -1,3 +1,4 @@
+
 export interface GameMessage {
   id: number
   text: string
@@ -13,6 +14,8 @@ const BOOST_DURATION = 30_000
 
 const NORMAL_GATHER_COOLDOWN = 5000
 const BOOSTED_GATHER_COOLDOWN = 2500
+
+const MAX_MESSAGES = 5
 
 export const state = {
   resources: {
@@ -94,16 +97,14 @@ export function addMessage(
   text: string,
   type: 'normal' | 'event' = 'normal'
 ): void {
-  state.messages.push({
+  state.messages.unshift({
     id: nextMessageId++,
     text,
     type,
   })
 
-  const maxMessages = 5
-
-  if (state.messages.length > maxMessages) {
-    state.messages.shift()
+  if (state.messages.length > MAX_MESSAGES) {
+    state.messages.pop()
   }
 }
 

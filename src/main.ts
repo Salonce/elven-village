@@ -1,3 +1,4 @@
+
 import './style.css'
 
 import {
@@ -60,24 +61,28 @@ document.addEventListener('click', (event) => {
 
   const action = button.dataset.action
 
+  let actionSucceeded = false
+
   switch (action) {
     case 'gather':
-      gatherPlants()
+      actionSucceeded = gatherPlants()
       break
 
     case 'gather-wood':
-      gatherWood()
+      actionSucceeded = gatherWood()
       break
 
     case 'eat':
-      eatPlants()
+      actionSucceeded = eatPlants()
       break
 
     default:
       return
   }
 
-  render()
+  if (actionSucceeded) {
+    render()
+  }
 })
 
 // Track boost state
@@ -87,6 +92,8 @@ let previousBoostedState = hasGatheringBoost()
 // Update progress and temporary effects
 
 setInterval(() => {
+  // Update gathering buttons
+
   const gatherButtons = document.querySelectorAll<HTMLButtonElement>(
     '[data-action="gather"], [data-action="gather-wood"]'
   )
