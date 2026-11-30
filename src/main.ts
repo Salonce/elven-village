@@ -22,12 +22,8 @@ import { render } from './render'
 
 // Initial story messages
 
-addMessage('You wake up in the middle of nowhere.', true)
-
-addMessage('Endless plains stretch out in every direction.', true)
-
 addMessage(
-  'The wind moves gently through the tall grass. You don’t remember how you got here.',
+  'You wake up in the middle of nowhere. Endless plains stretch out in every direction. The wind moves gently through the tall grass. You don’t remember how you got here.',
   true
 )
 
