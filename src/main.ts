@@ -1,8 +1,7 @@
-
 import './style.css'
 
 import {
-  addMessage,
+  startGame,
   selectLocation,
   eatPlants,
   explorePlains,
@@ -17,12 +16,9 @@ import {
 
 import { render } from './render'
 
-// Initial story message
+// Start game
 
-addMessage(
-  'You wake up in the middle of nowhere. Endless plains stretch out in every direction. The wind moves gently through the tall grass. You don’t remember how you got here.',
-  true
-)
+startGame()
 
 // Initial render
 

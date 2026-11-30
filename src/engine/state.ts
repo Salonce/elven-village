@@ -50,6 +50,7 @@ export const state = {
 
 let nextMessageId = 0
 
+
 // Resources
 
 export function modifyResource(
@@ -160,7 +161,7 @@ export function eatPlants(): boolean {
 
   if (!state.unlocks.explorePlains) {
     state.unlocks.explorePlains = true
-    addMessage('You munch on sweet strawberries.', true)
+    addMessage('You munch on blueberries. Endless plains are quiet.', true)
   }
 
   return true
@@ -200,7 +201,7 @@ export function explorePlains(): boolean {
     unlockLocation('forest')
 
     addMessage(
-      'You walk the endless plains as wind blows by. A couple of white trees appear on the horizon.',
+      'You walk the plains. A couple of white trees appear on the horizon.',
       true
     )
   } else {
@@ -210,4 +211,11 @@ export function explorePlains(): boolean {
   }
 
   return true
+}
+
+export function startGame() {
+  addMessage(
+    'You wake up in the middle of nowhere. Endless plains stretch out in every direction. You don’t remember how you got here.',
+    true
+  )
 }
