@@ -1,8 +1,6 @@
 
 import {
   state,
-  hasGatheringBoost,
-  getBoostTimeRemaining,
 } from '../engine/state'
 
 import {
@@ -11,8 +9,6 @@ import {
 } from '../engine/events'
 
 const styles = `
-  /* Main actions panel */
-
   .actions {
     box-sizing: border-box;
     padding: 12px;
@@ -27,11 +23,8 @@ const styles = `
 
     width: 280px;
     height: 220px;
-
     text-align: center;
   }
-
-  /* Buttons */
 
   .action-button {
     position: relative;
@@ -77,8 +70,6 @@ const styles = `
     min-height: 40px;
   }
 
-  /* Gathering buttons */
-
   .gather-button {
     width: 130px;
     max-width: 100%;
@@ -106,16 +97,12 @@ const styles = `
     font-size: 10px;
   }
 
-  /* Eat plants button */
-
   .secondary-action {
     width: 130px;
     max-width: 100%;
     min-height: 34px;
     font-size: 11px;
   }
-
-  /* Gathering progress */
 
   .gather-button .button-progress {
     position: absolute;
@@ -132,8 +119,6 @@ const styles = `
     z-index: 1;
   }
 
-  /* Mobile */
-
   @media (max-width: 850px) {
     .actions {
       width: 100%;
@@ -141,8 +126,6 @@ const styles = `
       height: auto;
     }
   }
-
-  /* Accessibility */
 
   @media (prefers-reduced-motion: reduce) {
     .action-button {
@@ -157,66 +140,59 @@ document.head.appendChild(styleElement)
 
 export function Actions(): string {
   const progress = getGatherProgress() * 100
-  const disabled = !isGatheringAvailable()
+  const gatheringDisabled = !isGatheringAvailable()
 
-  const boosted = hasGatheringBoost()
+  let actionButtons = ''
 
-  const boostRemaining = Math.ceil(
-    getBoostTimeRemaining() / 1000
-  )
+  if (state.currentLocation === 'plains') {
+    actionButtons = `
+      <button
+        class="action-button primary-action gather-button"
+        data-action="gather"
+        style="--progress: ${progress}%"
+        ${gatheringDisabled ? 'disabled' : ''}
+      >
+        <span class="button-progress"></span>
 
-  const actionButtons =
-    state.currentLocation === 'plains'
-      ? `
-        <button
-          class="action-button primary-action gather-button"
-          data-action="gather"
-          style="--progress: ${progress}%"
-          ${disabled ? 'disabled' : ''}
-        >
-          <span class="button-progress"></span>
-
-          <span class="action-content">
-            <span class="action-name">
-              Gather plants
-            </span>
+        <span class="action-content">
+          <span class="action-name">
+            Gather plants
           </span>
-        </button>
+        </span>
+      </button>
 
-        <button
-          class="action-button secondary-action"
-          data-action="eat"
-          ${state.resources.plants < 2 ? 'disabled' : ''}
-        >
-          <span>
-            ${boosted ? 'Eat again' : 'Eat plants'}
+      <button
+        class="action-button secondary-action"
+        data-action="explore-plains"
+        ${state.resources.plants < 10 ? 'disabled' : ''}
+      >
+        <span>
+          Explore the plains
+        </span>
+
+        <span class="action-cost">
+          10 plants
+        </span>
+      </button>
+    `
+  } else if (state.currentLocation === 'forest') {
+    actionButtons = `
+      <button
+        class="action-button primary-action gather-button"
+        data-action="gather-wood"
+        style="--progress: ${progress}%"
+        ${gatheringDisabled ? 'disabled' : ''}
+      >
+        <span class="button-progress"></span>
+
+        <span class="action-content">
+          <span class="action-name">
+            Gather wood
           </span>
-
-          <span class="action-cost">
-            ${boosted
-              ? `${boostRemaining}s remaining`
-              : '2 plants'}
-          </span>
-        </button>
-      `
-      : state.currentLocation === 'forest'
-        ? `
-          <button
-            class="action-button primary-action gather-button"
-            data-action="gather-wood"
-            style="--progress: ${progress}%"
-            ${disabled ? 'disabled' : ''}
-          >
-            <span class="button-progress"></span>
-
-            <span class="action-content">
-              <span class="action-name">
-                Gather wood
-              </span>
-            </span>
-          </button>
-        `
-        : ''
+        </span>
+      </button>
+    `
+  }
 
   return `
     <section class="actions">

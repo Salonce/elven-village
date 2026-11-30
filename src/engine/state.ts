@@ -8,13 +8,6 @@ export interface GameMessage {
 export type LocationId = 'plains' | 'forest'
 export type ResourceType = 'plants' | 'wood'
 
-const EAT_COST = 2
-
-const BOOST_DURATION = 30_000
-
-const NORMAL_GATHER_COOLDOWN = 5000
-const BOOSTED_GATHER_COOLDOWN = 2500
-
 const MAX_MESSAGES = 20
 
 export const state = {
@@ -25,16 +18,23 @@ export const state = {
 
   currentLocation: 'plains' as LocationId,
 
+  locations: {
+    plains: {
+      visible: true,
+      allowed: true,
+    },
+    forest: {
+      visible: false,
+      allowed: false,
+    },
+  },
+
   discoveries: {
     fire: false,
   },
 
   world: {
     fireLit: false,
-  },
-
-  effects: {
-    gatheringBoostUntil: 0,
   },
 
   messages: [] as GameMessage[],
@@ -67,7 +67,7 @@ export function increaseResource(
   resource: ResourceType,
   amount: number = 1
 ): boolean {
-  if (amount <= 0) {
+  if (!Number.isFinite(amount) || amount <= 0) {
     return false
   }
 
@@ -78,7 +78,7 @@ export function decreaseResource(
   resource: ResourceType,
   amount: number = 1
 ): boolean {
-  if (amount <= 0) {
+  if (!Number.isFinite(amount) || amount <= 0) {
     return false
   }
 
@@ -87,8 +87,24 @@ export function decreaseResource(
 
 // Locations
 
-export function selectLocation(location: LocationId): void {
+export function selectLocation(location: LocationId): boolean {
+  if (!state.locations[location].allowed) {
+    return false
+  }
+
   state.currentLocation = location
+  return true
+}
+
+export function unlockLocation(location: LocationId): void {
+  state.locations[location].visible = true
+  state.locations[location].allowed = true
+}
+
+export function getVisibleLocations(): LocationId[] {
+  return (Object.keys(state.locations) as LocationId[]).filter(
+    (location) => state.locations[location].visible
+  )
 }
 
 // Messages
@@ -108,36 +124,27 @@ export function addMessage(
   }
 }
 
-// Upgrades and effects
+// Eating
 
 export function eatPlants(): boolean {
+  const EAT_COST = 10
+
   if (!decreaseResource('plants', EAT_COST)) {
     return false
   }
 
-  state.effects.gatheringBoostUntil =
-    Date.now() + BOOST_DURATION
+  const forestWasLocked = !state.locations.forest.allowed
 
-  addMessage(
-    'You eat some wild plants. You feel energized and can gather faster.'
-  )
+  if (forestWasLocked) {
+    unlockLocation('forest')
+
+    addMessage(
+      "You've eaten food and took a trip to look for new areas. You've found a forest.",
+      true
+    )
+  } else {
+    addMessage('You eat some wild plants.')
+  }
 
   return true
-}
-
-export function hasGatheringBoost(): boolean {
-  return Date.now() < state.effects.gatheringBoostUntil
-}
-
-export function getGatheringCooldown(): number {
-  return hasGatheringBoost()
-    ? BOOSTED_GATHER_COOLDOWN
-    : NORMAL_GATHER_COOLDOWN
-}
-
-export function getBoostTimeRemaining(): number {
-  return Math.max(
-    0,
-    state.effects.gatheringBoostUntil - Date.now()
-  )
 }

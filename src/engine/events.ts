@@ -1,19 +1,19 @@
+
 import {
   increaseResource,
   addMessage,
-  getGatheringCooldown,
 } from './state'
 
+const GATHER_COOLDOWN = 5000
+
 let nextGatherTime = 0
-let currentGatherCooldown = 5000
 
 function canGather(): boolean {
   return Date.now() >= nextGatherTime
 }
 
 function startGathering(): void {
-  currentGatherCooldown = getGatheringCooldown()
-  nextGatherTime = Date.now() + currentGatherCooldown
+  nextGatherTime = Date.now() + GATHER_COOLDOWN
 }
 
 export function gatherPlants(): boolean {
@@ -54,7 +54,7 @@ export function getGatherProgress(): number {
 
   return Math.min(
     1,
-    1 - remaining / currentGatherCooldown
+    1 - remaining / GATHER_COOLDOWN
   )
 }
 

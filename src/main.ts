@@ -5,8 +5,6 @@ import {
   addMessage,
   selectLocation,
   eatPlants,
-  hasGatheringBoost,
-  getBoostTimeRemaining,
 } from './engine/state'
 
 import {
@@ -17,8 +15,6 @@ import {
 } from './engine/events'
 
 import { render } from './render'
-
-// Initial story messages
 
 // Initial story messages
 
@@ -80,15 +76,9 @@ document.addEventListener('click', (event) => {
   }
 })
 
-// Track boost state
-
-let previousBoostedState = hasGatheringBoost()
-
-// Update progress and temporary effects
+// Update gathering progress
 
 setInterval(() => {
-  // Update gathering buttons
-
   const gatherButtons = document.querySelectorAll<HTMLButtonElement>(
     '[data-action="gather"], [data-action="gather-wood"]'
   )
@@ -104,31 +94,4 @@ setInterval(() => {
 
     button.disabled = disabled
   })
-
-  // Refresh interface when boost expires
-
-  const boosted = hasGatheringBoost()
-
-  if (boosted !== previousBoostedState) {
-    previousBoostedState = boosted
-    render()
-  }
-
-  // Update remaining boost time
-
-  const eatButton = document.querySelector<HTMLButtonElement>(
-    '[data-action="eat"]'
-  )
-
-  if (eatButton && boosted) {
-    const remaining = Math.ceil(
-      getBoostTimeRemaining() / 1000
-    )
-
-    const cost = eatButton.querySelector('.action-cost')
-
-    if (cost) {
-      cost.textContent = `${remaining}s remaining`
-    }
-  }
 }, 100)

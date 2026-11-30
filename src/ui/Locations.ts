@@ -1,5 +1,5 @@
 
-import { state } from '../engine/state'
+import { state, getVisibleLocations } from '../engine/state'
 
 const styles = `
   .locations {
@@ -76,28 +76,27 @@ styleElement.textContent = styles
 document.head.appendChild(styleElement)
 
 export function Locations(): string {
+  const visibleLocations = getVisibleLocations()
+
+  const locationNames = {
+    plains: 'Plains',
+    forest: 'Forest',
+  }
+
   return `
     <aside class="locations">
       <div class="location-list">
-        <button
-          class="location-button ${
-            state.currentLocation === 'plains' ? 'selected' : ''
-          }"
-          data-location="plains"
-          aria-pressed="${state.currentLocation === 'plains'}"
-        >
-          Plains
-        </button>
-
-        <button
-          class="location-button ${
-            state.currentLocation === 'forest' ? 'selected' : ''
-          }"
-          data-location="forest"
-          aria-pressed="${state.currentLocation === 'forest'}"
-        >
-          Forest
-        </button>
+        ${visibleLocations.map((location) => `
+          <button
+            class="location-button ${
+              state.currentLocation === location ? 'selected' : ''
+            }"
+            data-location="${location}"
+            aria-pressed="${state.currentLocation === location}"
+          >
+            ${locationNames[location]}
+          </button>
+        `).join('')}
       </div>
     </aside>
   `

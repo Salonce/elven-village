@@ -2,8 +2,6 @@
 import { state } from '../engine/state'
 
 const styles = `
-  /* Main messages panel */
-
   .main-messages {
     width: 100%;
     height: 100%;
@@ -13,8 +11,6 @@ const styles = `
 
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-
     overflow: hidden;
 
     background: #ffffff;
@@ -24,14 +20,34 @@ const styles = `
     gap: 0;
   }
 
-  /* Recent action messages panel */
+  /* Message sections */
 
-  .action-messages {
+  .message-section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .message-section--important {
+    flex: 1;
+    border-bottom: 1px solid #eeeeee;
+  }
+
+  .message-section--normal {
+    flex: 1;
+  }
+
+  /* Message lists */
+
+  .message-list {
     display: flex;
     flex-direction: column;
 
-    width: 210px;
-    height: 130px;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
   }
 
   /* Individual messages */
@@ -74,7 +90,7 @@ const styles = `
   /* Important messages */
 
   .narrative-message--important .narrative-message__text {
-    color: #963f3f;
+    color: #426d40;
   }
 
   /* Animation */
@@ -88,16 +104,6 @@ const styles = `
     to {
       opacity: 1;
       transform: translateY(0);
-    }
-  }
-
-  /* Mobile */
-
-  @media (max-width: 850px) {
-    .action-messages {
-      width: 100%;
-      max-width: 420px;
-      height: 100px;
     }
   }
 
@@ -145,15 +151,31 @@ function NarrativeMessage(
 }
 
 export function Messages(): string {
-  const messages = state.messages
-    .map(message =>
-      NarrativeMessage(message.text, message.important)
-    )
+  const importantMessages = state.messages
+    .filter(message => message.important)
+    .map(message => NarrativeMessage(message.text, true))
+    .join('')
+
+  const normalMessages = state.messages
+    .filter(message => !message.important)
+    .map(message => NarrativeMessage(message.text, false))
     .join('')
 
   return `
     <section class="main-messages">
-      ${messages}
+
+      <div class="message-section message-section--important">
+        <div class="message-list">
+          ${importantMessages}
+        </div>
+      </div>
+
+      <div class="message-section message-section--normal">
+        <div class="message-list">
+          ${normalMessages}
+        </div>
+      </div>
+
     </section>
   `
 }

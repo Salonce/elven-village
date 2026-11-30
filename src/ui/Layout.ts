@@ -34,7 +34,7 @@ const styles = `
     row-gap: 18px;
 
     width: 740px;
-    height: 368px;
+    height: 552px;
     flex: none;
   }
 
