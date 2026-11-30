@@ -16,8 +16,8 @@ const styles = `
   .actions {
     box-sizing: border-box;
     padding: 12px;
-    border: 0px solid #eeeeee;
-    border-radius: 6px;
+    border: 1px solid #eeeeee;
+    border-radius: 25px;
 
     display: flex;
     flex-direction: column;

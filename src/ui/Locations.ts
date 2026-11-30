@@ -11,8 +11,8 @@ const styles = `
     flex-direction: column;
 
     background-color: #ffffff;
-    border: 0px solid #e8e8e8;
-    border-radius: 6px;
+    border: 1px solid #e8e8e8;
+    border-radius: 25px;
     padding: 8px 12px;
     gap: 0;
     overflow: hidden;
