@@ -4,7 +4,7 @@ import {
   addMessage,
 } from './state'
 
-const GATHER_COOLDOWN = 50
+const GATHER_COOLDOWN = import.meta.env.DEV ? 50 : 5000
 
 let nextGatherTime = 0
 
