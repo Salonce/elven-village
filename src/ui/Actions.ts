@@ -165,14 +165,14 @@ export function Actions(): string {
         <button
           class="action-button secondary-action"
           data-action="eat-plants"
-          ${state.resources.plants < 5 ? 'disabled' : ''}
+          ${state.resources.plants < 3 ? 'disabled' : ''}
         >
           <span>
             Recover
           </span>
 
           <span class="action-cost">
-            5 plants
+            3 plants
           </span>
         </button>
       ` : ''}
@@ -181,14 +181,14 @@ export function Actions(): string {
         <button
           class="action-button secondary-action"
           data-action="explore-plains"
-          ${state.resources.plants < 10 ? 'disabled' : ''}
+          ${state.resources.plants < 5 ? 'disabled' : ''}
         >
           <span>
             Explore the plains
           </span>
 
           <span class="action-cost">
-            10 plants
+            5 plants
           </span>
         </button>
       ` : ''}

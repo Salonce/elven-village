@@ -152,7 +152,7 @@ export function addMessage(
 // Eating plants
 
 export function eatPlants(): boolean {
-  const EAT_COST = 5
+  const EAT_COST = 3
 
   if (!decreaseResource('plants', EAT_COST)) {
     return false
@@ -169,7 +169,7 @@ export function eatPlants(): boolean {
 // Exploration
 
 export function explorePlains(): boolean {
-  const EXPLORE_COST = 10
+  const EXPLORE_COST = 5
 
   if (!state.unlocks.explorePlains) {
     return false
