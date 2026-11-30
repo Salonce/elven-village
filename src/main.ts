@@ -4,7 +4,7 @@ import './style.css'
 import {
   addMessage,
   selectLocation,
-  eatPlants,
+  explorePlains,
 } from './engine/state'
 
 import {
@@ -16,10 +16,10 @@ import {
 
 import { render } from './render'
 
-// Initial story messages
+// Initial story message
 
 addMessage(
-  'You wake up in the middle of nowhere. Endless plains stretch out in every direction. The wind moves gently through the tall grass. You don’t remember how you got here.',
+  'You wake up in the middle of nowhere. Endless plains stretch out in every direction. You don’t remember how you got here.',
   true
 )
 
@@ -63,8 +63,8 @@ document.addEventListener('click', (event) => {
       actionSucceeded = gatherWood()
       break
 
-    case 'eat':
-      actionSucceeded = eatPlants()
+    case 'explore-plains':
+      actionSucceeded = explorePlains()
       break
 
     default:

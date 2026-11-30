@@ -113,23 +113,41 @@ export function addMessage(
   text: string,
   important: boolean = false
 ): void {
-  state.messages.unshift({
+  const message: GameMessage = {
     id: nextMessageId++,
     text,
     important,
-  })
+  }
 
-  if (state.messages.length > MAX_MESSAGES) {
-    state.messages.pop()
+  state.messages.unshift(message)
+
+  const normalMessages = state.messages.filter(
+    message => !message.important
+  )
+
+  if (normalMessages.length > MAX_MESSAGES) {
+    const oldestNormalMessage = [...state.messages]
+      .reverse()
+      .find(message => !message.important)
+
+    if (oldestNormalMessage) {
+      const index = state.messages.findIndex(
+        message => message.id === oldestNormalMessage.id
+      )
+
+      if (index !== -1) {
+        state.messages.splice(index, 1)
+      }
+    }
   }
 }
 
-// Eating
+// Exploration
 
-export function eatPlants(): boolean {
-  const EAT_COST = 10
+export function explorePlains(): boolean {
+  const EXPLORE_COST = 10
 
-  if (!decreaseResource('plants', EAT_COST)) {
+  if (!decreaseResource('plants', EXPLORE_COST)) {
     return false
   }
 
@@ -139,11 +157,13 @@ export function eatPlants(): boolean {
     unlockLocation('forest')
 
     addMessage(
-      "You've eaten food and took a trip to look for new areas. You've found a forest.",
+      "A couple of white-bark trees appear in the distance.",
       true
     )
   } else {
-    addMessage('You eat some wild plants.')
+    addMessage(
+      'You explore the plains, but find nothing new.'
+    )
   }
 
   return true

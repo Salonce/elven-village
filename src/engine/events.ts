@@ -4,7 +4,7 @@ import {
   addMessage,
 } from './state'
 
-const GATHER_COOLDOWN = 5000
+const GATHER_COOLDOWN = 50
 
 let nextGatherTime = 0
 

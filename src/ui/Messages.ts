@@ -60,7 +60,7 @@ const styles = `
     flex-shrink: 0;
 
     margin: 0;
-    padding: 12px 4px;
+    padding: 5px 4px;
 
     background: transparent;
     border: none;
@@ -80,7 +80,10 @@ const styles = `
     font-family: Georgia, serif;
     font-size: 13px;
     font-weight: 400;
-    line-height: 1.65;
+    line-height: 1.5;
+
+    text-align: justify;
+    text-justify: inter-word;
 
     white-space: pre-wrap;
     overflow-wrap: anywhere;
