@@ -163,17 +163,33 @@ export function Actions(): string {
 
       <button
         class="action-button secondary-action"
-        data-action="explore-plains"
-        ${state.resources.plants < 10 ? 'disabled' : ''}
+        data-action="eat-plants"
+        ${state.resources.plants < 5 ? 'disabled' : ''}
       >
         <span>
-          Explore the plains
+          Eat plants
         </span>
 
         <span class="action-cost">
-          10 plants
+          5 plants
         </span>
       </button>
+
+      ${state.unlocks.explorePlains ? `
+        <button
+          class="action-button secondary-action"
+          data-action="explore-plains"
+          ${state.resources.plants < 10 ? 'disabled' : ''}
+        >
+          <span>
+            Explore the plains
+          </span>
+
+          <span class="action-cost">
+            10 plants
+          </span>
+        </button>
+      ` : ''}
     `
   } else if (state.currentLocation === 'forest') {
     actionButtons = `

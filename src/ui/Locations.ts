@@ -79,8 +79,8 @@ export function Locations(): string {
   const visibleLocations = getVisibleLocations()
 
   const locationNames = {
-    plains: 'Idle plains',
-    forest: 'White forest',
+    plains: 'Endless plains',
+    forest: 'White grove',
   }
 
   return `

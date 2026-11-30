@@ -29,6 +29,10 @@ export const state = {
     },
   },
 
+  unlocks: {
+    explorePlains: false,
+  },
+
   discoveries: {
     fire: false,
   },
@@ -59,7 +63,6 @@ export function modifyResource(
   }
 
   state.resources[resource] = newAmount
-
   return true
 }
 
@@ -142,10 +145,33 @@ export function addMessage(
   }
 }
 
+// Eating plants
+
+export function eatPlants(): boolean {
+  const EAT_COST = 5
+
+  if (!decreaseResource('plants', EAT_COST)) {
+    return false
+  }
+
+  addMessage('You munch on sweet strawberries')
+
+  if (!state.unlocks.explorePlains) {
+    state.unlocks.explorePlains = true
+    addMessage('You munch on sweet strawberries.', true)
+  }
+
+  return true
+}
+
 // Exploration
 
 export function explorePlains(): boolean {
   const EXPLORE_COST = 10
+
+  if (!state.unlocks.explorePlains) {
+    return false
+  }
 
   if (!decreaseResource('plants', EXPLORE_COST)) {
     return false
@@ -157,7 +183,7 @@ export function explorePlains(): boolean {
     unlockLocation('forest')
 
     addMessage(
-      "A couple of white-bark trees appear in the distance.",
+      'You walk the endless plains as wind blows by. A couple of white trees appear on the horizon.',
       true
     )
   } else {
