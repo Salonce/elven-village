@@ -2,7 +2,7 @@
 export interface GameMessage {
   id: number
   text: string
-  type: 'normal' | 'event'
+  important: boolean
 }
 
 export type LocationId = 'plains' | 'forest'
@@ -15,7 +15,7 @@ const BOOST_DURATION = 30_000
 const NORMAL_GATHER_COOLDOWN = 5000
 const BOOSTED_GATHER_COOLDOWN = 2500
 
-const MAX_MESSAGES = 5
+const MAX_MESSAGES = 20
 
 export const state = {
   resources: {
@@ -95,12 +95,12 @@ export function selectLocation(location: LocationId): void {
 
 export function addMessage(
   text: string,
-  type: 'normal' | 'event' = 'normal'
+  important: boolean = false
 ): void {
   state.messages.unshift({
     id: nextMessageId++,
     text,
-    type,
+    important,
   })
 
   if (state.messages.length > MAX_MESSAGES) {

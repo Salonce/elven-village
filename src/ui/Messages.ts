@@ -2,28 +2,45 @@
 import { state } from '../engine/state'
 
 const styles = `
+  /* Main messages panel */
+
   .main-messages {
     width: 100%;
     height: 100%;
     min-height: 0;
+    min-width: 0;
     box-sizing: border-box;
 
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
 
-    overflow-y: auto;
+    overflow: hidden;
 
-    background: #f7f7f7;
+    background: #ffffff;
     border: 1px solid #eeeeee;
-    border-radius: 6px;
+    border-radius: 25px;
     padding: 8px 14px;
     gap: 0;
   }
 
+  /* Recent action messages panel */
+
+  .action-messages {
+    display: flex;
+    flex-direction: column;
+
+    width: 210px;
+    height: 130px;
+  }
+
+  /* Individual messages */
+
   .narrative-message {
     width: 100%;
-    max-width: 420px;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     flex-shrink: 0;
 
     margin: 0;
@@ -38,26 +55,29 @@ const styles = `
   }
 
   .narrative-message__text {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+
     margin: 0;
     color: #777777;
     font-family: Georgia, serif;
     font-size: 13px;
     font-weight: 400;
     line-height: 1.65;
-    white-space: pre-line;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
   }
 
-  .narrative-message--event {
-    background: #f0eee6;
-    border: 1px solid #e5e0d2;
-    border-radius: 5px;
-    padding: 12px 10px;
-    margin: 6px 0;
+  /* Important messages */
+
+  .narrative-message--important .narrative-message__text {
+    color: #963f3f;
   }
 
-  .narrative-message--event .narrative-message__text {
-    color: #655b43;
-  }
+  /* Animation */
 
   @keyframes narrativeAppear {
     from {
@@ -70,6 +90,18 @@ const styles = `
       transform: translateY(0);
     }
   }
+
+  /* Mobile */
+
+  @media (max-width: 850px) {
+    .action-messages {
+      width: 100%;
+      max-width: 420px;
+      height: 100px;
+    }
+  }
+
+  /* Accessibility */
 
   @media (prefers-reduced-motion: reduce) {
     .narrative-message {
@@ -98,15 +130,15 @@ function escapeHTML(text: string): string {
 
 function NarrativeMessage(
   text: string,
-  type: 'normal' | 'event'
+  important: boolean
 ): string {
   const safeText = escapeHTML(text)
 
-  const eventClass =
-    type === 'event' ? 'narrative-message--event' : ''
+  const importantClass =
+    important ? 'narrative-message--important' : ''
 
   return `
-    <div class="narrative-message ${eventClass}">
+    <div class="narrative-message ${importantClass}">
       <p class="narrative-message__text">${safeText}</p>
     </div>
   `
@@ -115,7 +147,7 @@ function NarrativeMessage(
 export function Messages(): string {
   const messages = state.messages
     .map(message =>
-      NarrativeMessage(message.text, message.type)
+      NarrativeMessage(message.text, message.important)
     )
     .join('')
 

@@ -5,10 +5,11 @@ import { Locations } from './Locations'
 import { Resources } from './Resources'
 
 const styles = `
+  /* Center the game */
+
   .game {
     width: 100%;
-    height: 100%;
-    min-height: 0;
+    min-height: 100vh;
     box-sizing: border-box;
     padding: 24px;
 
@@ -17,28 +18,32 @@ const styles = `
     justify-content: center;
   }
 
+  /* Fixed-size game grid */
+
   .game-container {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(180px, 1fr) minmax(140px, 220px);
-    grid-template-rows: minmax(0, 1fr) auto;
+
+    grid-template-columns: 210px 280px 210px;
+    grid-template-rows: 1fr 130px;
 
     grid-template-areas:
       "messages actions locations"
       "messages empty resources";
 
-    gap: 20px;
+    column-gap: 20px;
+    row-gap: 18px;
 
-    width: 100%;
-    max-width: 1100px;
-    height: 100%;
-    max-height: 650px;
-    min-height: 0;
-
-    margin: auto;
+    width: 740px;
+    height: 368px;
+    flex: none;
   }
+
+  /* Component positions */
 
   .main-messages {
     grid-area: messages;
+    height: 100%;
+    min-height: 0;
   }
 
   .actions {
@@ -55,17 +60,12 @@ const styles = `
     align-self: end;
   }
 
-  @media (max-width: 700px) {
-    .game-container {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-rows: minmax(200px, 1fr) auto auto;
+  /* Mobile */
 
-      grid-template-areas:
-        "messages messages"
-        "actions locations"
-        "resources resources";
-
-      max-height: none;
+  @media (max-width: 780px) {
+    .game {
+      align-items: flex-start;
+      overflow-x: auto;
     }
   }
 `
