@@ -2,6 +2,7 @@
 import {
   increaseResource,
   addMessage,
+  getPlantGatherAmount,
 } from './state'
 
 const GATHER_COOLDOWN = import.meta.env.DEV ? 50 : 5000
@@ -21,9 +22,15 @@ export function gatherPlants(): boolean {
     return false
   }
 
-  increaseResource('plants', 1)
+  const amount = getPlantGatherAmount()
 
-  addMessage('You gather a handful of wild plants.')
+  increaseResource('plants', amount)
+
+  if (amount === 2) {
+    addMessage('You gather two handfuls of wild plants.')
+  } else {
+    addMessage('You gather a handful of wild plants.')
+  }
 
   startGathering()
 
@@ -37,7 +44,7 @@ export function gatherWood(): boolean {
 
   increaseResource('wood', 1)
 
-  addMessage('You gather a piece of wood.')
+  addMessage('You pick a few sticks from the ground.')
 
   startGathering()
 

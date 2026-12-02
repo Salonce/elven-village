@@ -1,3 +1,4 @@
+
 import './style.css'
 
 import {
@@ -13,6 +14,8 @@ import {
   getGatherProgress,
   isGatheringAvailable,
 } from './engine/events'
+
+import { constructDiggingStick } from './engine/state'
 
 import { render } from './render'
 
@@ -66,6 +69,10 @@ document.addEventListener('click', (event) => {
 
     case 'explore-plains':
       actionSucceeded = explorePlains()
+      break
+
+    case 'construct-digging-stick':
+      actionSucceeded = constructDiggingStick()
       break
 
     default:

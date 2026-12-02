@@ -9,6 +9,7 @@ export type LocationId = 'plains' | 'forest'
 export type ResourceType = 'plants' | 'wood'
 
 const MAX_MESSAGES = 20
+const DIGGING_STICK_WOOD_COST = 3
 
 export const state = {
   resources: {
@@ -20,7 +21,7 @@ export const state = {
 
   locations: {
     plains: {
-      visible: true,
+      visible: false,
       allowed: true,
     },
     forest: {
@@ -33,8 +34,13 @@ export const state = {
     explorePlains: false,
   },
 
+  equipment: {
+    diggingStick: false,
+  },
+
   discoveries: {
     fire: false,
+    diggingStick: false,
   },
 
   world: {
@@ -43,6 +49,7 @@ export const state = {
 
   exploration: {
     plainsAttempted: false,
+    plainsExplorationCount: 0,
   },
 
   messages: [] as GameMessage[],
@@ -68,6 +75,23 @@ export function modifyResource(
   }
 
   state.resources[resource] = newAmount
+
+  // Discover the digging stick idea after collecting 3 wood.
+
+  if (
+    resource === 'wood' &&
+    newAmount >= DIGGING_STICK_WOOD_COST &&
+    !state.discoveries.diggingStick &&
+    !state.equipment.diggingStick
+  ) {
+    state.discoveries.diggingStick = true
+
+    addMessage(
+      'You have collected 3 pieces of wood. Looking at them, you get an idea. Perhaps you could shape the wood into a digging tool.',
+      true
+    )
+  }
+
   return true
 }
 
@@ -93,6 +117,7 @@ export function decreaseResource(
   return modifyResource(resource, -amount)
 }
 
+
 // Locations
 
 export function selectLocation(location: LocationId): boolean {
@@ -114,6 +139,7 @@ export function getVisibleLocations(): LocationId[] {
     (location) => state.locations[location].visible
   )
 }
+
 
 // Messages
 
@@ -150,6 +176,7 @@ export function addMessage(
   }
 }
 
+
 // Eating plants
 
 export function eatPlants(): boolean {
@@ -161,11 +188,42 @@ export function eatPlants(): boolean {
 
   if (!state.unlocks.explorePlains) {
     state.unlocks.explorePlains = true
-    addMessage('You munch on blueberries. Endless plains are quiet.', true)
+    state.locations.plains.visible = true
+
+    addMessage(
+      'You munch on blueberries and recover strength. The meadow seems to be endless.',
+      true
+    )
   }
 
   return true
 }
+
+
+// Equipment: Digging stick
+
+
+export function constructDiggingStick(): boolean {
+  if (state.currentLocation !== 'plains') return false
+  if (!state.discoveries.diggingStick) return false
+  if (state.equipment.diggingStick) return false
+
+  if (!decreaseResource('wood', DIGGING_STICK_WOOD_COST)) {
+    return false
+  }
+
+  state.equipment.diggingStick = true
+
+  return true
+}
+
+
+// Gathering amount
+
+export function getPlantGatherAmount(): number {
+  return state.equipment.diggingStick ? 2 : 1
+}
+
 
 // Exploration
 
@@ -180,42 +238,50 @@ export function explorePlains(): boolean {
     return false
   }
 
-  // First exploration attempt
-
-  if (!state.exploration.plainsAttempted) {
+  state.exploration.plainsExplorationCount++
   state.exploration.plainsAttempted = true
 
-  addMessage(
-      "You've wandered around but found nothing. The plains really are endless.",
+  // First exploration
+
+  if (state.exploration.plainsExplorationCount === 1) {
+    addMessage(
+      "You've wandered around and found more of nothing.",
       true
     )
 
     return true
   }
 
-  // Existing forest discovery
+  // Second exploration: discover the forest
 
-  const forestWasLocked = !state.locations.forest.allowed
+  if (state.exploration.plainsExplorationCount === 2) {
+    if (!state.locations.forest.allowed) {
+      unlockLocation('forest')
 
-  if (forestWasLocked) {
-    unlockLocation('forest')
+      addMessage(
+        'A couple of white trees appear on the horizon.',
+        true
+      )
+    }
 
-    addMessage(
-      'You walk the plains. A couple of white trees appear on the horizon.',
-      true
-    )
-  } else {
-    addMessage(
-      'You explore the plains, but find nothing new.'
-    )
+    return true
   }
+
+  // Further explorations
+
+  addMessage(
+    'You explore the plains, but find nothing new.'
+  )
 
   return true
 }
 
-export function startGame() {
+
+// Start game
+
+export function startGame(): void {
   addMessage(
-    'You wake up in the middle of nowhere. Endless plains stretch out in every direction. You don’t remember how you got here.',
+    'You wake up on a meadow. You don’t remember how you got here.',
     true
   )
 }

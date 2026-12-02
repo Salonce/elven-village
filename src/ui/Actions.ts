@@ -167,9 +167,7 @@ export function Actions(): string {
           data-action="eat-plants"
           ${state.resources.plants < 3 ? 'disabled' : ''}
         >
-          <span>
-            Recover
-          </span>
+          <span>Recover</span>
 
           <span class="action-cost">
             3 plants
@@ -184,7 +182,11 @@ export function Actions(): string {
           ${state.resources.plants < 5 ? 'disabled' : ''}
         >
           <span>
-            Explore the plains
+            ${
+              state.exploration.plainsAttempted
+                ? 'Explore the plains (again...)'
+                : 'Explore the plains'
+            }
           </span>
 
           <span class="action-cost">
@@ -192,6 +194,25 @@ export function Actions(): string {
           </span>
         </button>
       ` : ''}
+
+      ${
+        state.discoveries.diggingStick &&
+        !state.equipment.diggingStick
+          ? `
+            <button
+              class="action-button secondary-action"
+              data-action="construct-digging-stick"
+              ${state.resources.wood < 3 ? 'disabled' : ''}
+            >
+              <span>Digging stick</span>
+
+              <span class="action-cost">
+                3 wood
+              </span>
+            </button>
+          `
+          : ''
+      }
     `
   } else if (state.currentLocation === 'forest') {
     actionButtons = `
@@ -205,7 +226,7 @@ export function Actions(): string {
 
         <span class="action-content">
           <span class="action-name">
-            Gather wood
+            Collect wood
           </span>
         </span>
       </button>
