@@ -87,7 +87,7 @@ export function modifyResource(
     state.discoveries.diggingStick = true
 
     addMessage(
-      'You have collected 3 pieces of wood. Looking at them, you get an idea. Perhaps you could shape the wood into a digging tool.',
+      '...Perhaps you could make a digging tool out of the branches?',
       true
     )
   }
@@ -213,6 +213,11 @@ export function constructDiggingStick(): boolean {
   }
 
   state.equipment.diggingStick = true
+
+  addMessage(
+  "You run around and scream 'Eureka!' as you successfully 'construct' a digging stick! No one can hear you, for the plains are still empty.",
+  true
+)
 
   return true
 }
