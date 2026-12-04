@@ -7,6 +7,7 @@ import {
   eatPlants,
   explorePlains,
   constructDiggingStick,
+  constructWoodenClub,
 } from './engine/state'
 
 import {
@@ -81,6 +82,10 @@ document.addEventListener('click', (event) => {
 
     case 'construct-digging-stick':
       actionSucceeded = constructDiggingStick()
+      break
+
+    case 'construct-wooden-club':
+      actionSucceeded = constructWoodenClub()
       break
 
     default:

@@ -10,6 +10,7 @@ export type ResourceType = 'plants' | 'wood' | 'stone'
 
 const MAX_MESSAGES = 20
 const DIGGING_STICK_WOOD_COST = 3
+const WOODEN_CLUB_WOOD_COST = 10
 
 export const state = {
   resources: {
@@ -41,11 +42,13 @@ export const state = {
 
   equipment: {
     diggingStick: false,
+    woodenClub: false,
   },
 
   discoveries: {
     fire: false,
     diggingStick: false,
+    woodenClub: false,
     trees: false,
     quarry: false,
   },
@@ -90,9 +93,10 @@ export function modifyResource(
     !state.equipment.diggingStick
   ) {
     state.discoveries.diggingStick = true
+    state.discoveries.woodenClub = true
 
     addMessage(
-      '...Perhaps you could make a digging tool out of the branches?',
+      '...Perhaps you could make a digging tool or a wooden club out of the branches?',
       true
     )
   }
@@ -229,6 +233,28 @@ export function constructDiggingStick(): boolean {
 }
 
 
+// Equipment: Wooden club
+
+export function constructWoodenClub(): boolean {
+  if (state.currentLocation !== 'plains') return false
+  if (!state.discoveries.woodenClub) return false
+  if (state.equipment.woodenClub) return false
+
+  if (!decreaseResource('wood', WOODEN_CLUB_WOOD_COST)) {
+    return false
+  }
+
+  state.equipment.woodenClub = true
+
+  addMessage(
+    'You craft a sturdy wooden club.',
+    true
+  )
+
+  return true
+}
+
+
 // Gathering amount
 
 export function getPlantGatherAmount(): number {
@@ -285,7 +311,7 @@ export function explorePlains(): boolean {
     unlockLocation('forest')
 
     addMessage(
-      'A couple of white trees appear on the horizon.',
+      'A couple of white trees appear on the horizon. Perhaps there is more to discover beyond the plains.',
       true
     )
 
@@ -300,7 +326,7 @@ export function explorePlains(): boolean {
     unlockLocation('quarry')
 
     addMessage(
-      'In the distance, you notice a rocky outcrop emerging from the grass.',
+      'In the distance, you notice a rocky outcrop emerging from the grass. It might be a good place to find stone.',
       true
     )
 

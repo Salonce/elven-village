@@ -1,3 +1,4 @@
+
 import {
   state,
 } from '../engine/state'
@@ -8,7 +9,7 @@ import {
 } from '../engine/events'
 
 const styles = `
-  .actions {
+  .main-panel {
     box-sizing: border-box;
     padding: 12px;
     border: 1px solid #eeeeee;
@@ -25,7 +26,7 @@ const styles = `
     text-align: center;
   }
 
-  .action-button {
+  .main-panel-button {
     position: relative;
     overflow: hidden;
 
@@ -54,27 +55,27 @@ const styles = `
       opacity 0.2s ease;
   }
 
-  .action-button:hover:not(:disabled) {
+  .main-panel-button:hover:not(:disabled) {
     border-color: #cccccc;
     background: #fafafa;
   }
 
-  .action-button:disabled {
+  .main-panel-button:disabled {
     cursor: not-allowed;
     color: #aaaaaa;
     opacity: 0.55;
   }
 
-  .primary-action {
+  .main-panel-primary-button {
     min-height: 40px;
   }
 
-  .gather-button {
+  .main-panel-gather-button {
     width: 130px;
     max-width: 100%;
   }
 
-  .action-content {
+  .main-panel-button-content {
     position: relative;
     z-index: 1;
 
@@ -86,24 +87,24 @@ const styles = `
     text-align: center;
   }
 
-  .action-name {
+  .main-panel-button-name {
     font-size: 12px;
     font-weight: 400;
   }
 
-  .action-cost {
+  .main-panel-button-cost {
     color: #aaaaaa;
     font-size: 10px;
   }
 
-  .secondary-action {
+  .main-panel-secondary-button {
     width: 130px;
     max-width: 100%;
     min-height: 34px;
     font-size: 11px;
   }
 
-  .gather-button .button-progress {
+  .main-panel-gather-button .main-panel-button-progress {
     position: absolute;
     inset: 0 auto 0 0;
 
@@ -113,13 +114,13 @@ const styles = `
     transition: width 0.05s linear;
   }
 
-  .gather-button .action-content {
+  .main-panel-gather-button .main-panel-button-content {
     position: relative;
     z-index: 1;
   }
 
   @media (max-width: 850px) {
-    .actions {
+    .main-panel {
       width: 100%;
       max-width: 280px;
       height: auto;
@@ -127,7 +128,7 @@ const styles = `
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .action-button {
+    .main-panel-button {
       transition: none;
     }
   }
@@ -137,11 +138,11 @@ const styleElement = document.createElement('style')
 styleElement.textContent = styles
 document.head.appendChild(styleElement)
 
-export function Actions(): string {
+export function MainPanel(): string {
   const progress = getGatherProgress() * 100
   const gatheringDisabled = !isGatheringAvailable()
 
-  let actionButtons = ''
+  let panelContent = ''
 
   if (state.currentLocation === 'plains') {
     const explorationCount = state.exploration.plainsExplorationCount
@@ -150,17 +151,17 @@ export function Actions(): string {
     const canExplore = explorationCount < 4
     const explorationCost = explorationCosts[explorationCount]
 
-    actionButtons = `
+    panelContent = `
       <button
-        class="action-button primary-action gather-button"
+        class="main-panel-button main-panel-primary-button main-panel-gather-button"
         data-action="gather"
         style="--progress: ${progress}%"
         ${gatheringDisabled ? 'disabled' : ''}
       >
-        <span class="button-progress"></span>
+        <span class="main-panel-button-progress"></span>
 
-        <span class="action-content">
-          <span class="action-name">
+        <span class="main-panel-button-content">
+          <span class="main-panel-button-name">
             Gather plants
           </span>
         </span>
@@ -168,24 +169,24 @@ export function Actions(): string {
 
       ${!state.unlocks.explorePlains ? `
         <button
-          class="action-button secondary-action"
+          class="main-panel-button main-panel-secondary-button"
           data-action="eat-plants"
           ${state.resources.plants < 3 ? 'disabled' : ''}
         >
           <span>Recover</span>
-          <span class="action-cost">3 plants</span>
+          <span class="main-panel-button-cost">3 plants</span>
         </button>
       ` : ''}
 
       ${state.unlocks.explorePlains && canExplore ? `
         <button
-          class="action-button secondary-action"
+          class="main-panel-button main-panel-secondary-button"
           data-action="explore-plains"
           ${state.resources.plants < explorationCost ? 'disabled' : ''}
         >
           <span>Explore the plains</span>
 
-          <span class="action-cost">
+          <span class="main-panel-button-cost">
             ${explorationCost} plants
           </span>
         </button>
@@ -196,46 +197,62 @@ export function Actions(): string {
         !state.equipment.diggingStick
           ? `
             <button
-              class="action-button secondary-action"
+              class="main-panel-button main-panel-secondary-button"
               data-action="construct-digging-stick"
               ${state.resources.wood < 3 ? 'disabled' : ''}
             >
               <span>Digging stick</span>
-              <span class="action-cost">3 wood</span>
+              <span class="main-panel-button-cost">3 wood</span>
+            </button>
+          `
+          : ''
+      }
+
+      ${
+        state.discoveries.woodenClub &&
+        !state.equipment.woodenClub
+          ? `
+            <button
+              class="main-panel-button main-panel-secondary-button"
+              data-action="construct-wooden-club"
+              ${state.resources.wood < 10 ? 'disabled' : ''}
+            >
+              <span>Wooden club</span>
+              <span class="main-panel-button-cost">10 wood</span>
             </button>
           `
           : ''
       }
     `
   } else if (state.currentLocation === 'forest') {
-    actionButtons = `
+    panelContent = `
       <button
-        class="action-button primary-action gather-button"
+        class="main-panel-button main-panel-primary-button main-panel-gather-button"
         data-action="gather-wood"
         style="--progress: ${progress}%"
         ${gatheringDisabled ? 'disabled' : ''}
       >
-        <span class="button-progress"></span>
+        <span class="main-panel-button-progress"></span>
 
-        <span class="action-content">
-          <span class="action-name">
+        <span class="main-panel-button-content">
+          <span class="main-panel-button-name">
             Collect wood
           </span>
         </span>
       </button>
     `
   } else if (state.currentLocation === 'quarry') {
-    actionButtons = `
+    panelContent = `
       <button
-        class="action-button primary-action gather-button"
+        class="main-panel-button main-panel-primary-button main-panel-gather-button"
         data-action="gather-stone"
         style="--progress: ${progress}%"
         ${gatheringDisabled ? 'disabled' : ''}
       >
-        <span class="button-progress"></span>
+        <span class="main-panel-button-progress"></span>
 
-        <span class="action-content">
-          <span class="action-name">
+        <span class="main-panel-button-content">
+          <span class="main-panel-button-name">
             Gather stones
           </span>
         </span>
@@ -244,8 +261,8 @@ export function Actions(): string {
   }
 
   return `
-    <section class="actions">
-      ${actionButtons}
+    <section class="main-panel">
+      ${panelContent}
     </section>
   `
 }

@@ -1,6 +1,6 @@
 
 import { Messages } from './Messages'
-import { Actions } from './MainPanel'
+import { MainPanel } from './MainPanel'
 import { Locations } from './Locations'
 import { Resources } from './Resources'
 
@@ -79,7 +79,7 @@ export function Layout(): string {
     <main class="game">
       <div class="game-container">
         ${Messages()}
-        ${Actions()}
+        ${MainPanel()}
         ${Locations()}
         ${Resources()}
       </div>
