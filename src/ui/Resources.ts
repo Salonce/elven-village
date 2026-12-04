@@ -70,4 +70,4 @@ export function Resources(): string {
       </div>
     </footer>
   `
-}
+} 
