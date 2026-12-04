@@ -24,6 +24,9 @@ export const state = {
     stone: 0,
   },
 
+  totalPlantsCollected: 0,
+  puddlesMessageShown: false,
+
   currentLocation: 'plains' as LocationId,
 
   locations: {
@@ -95,6 +98,22 @@ export function modifyResource(
 
   state.resources[resource] = newAmount
 
+  if (resource === 'plants' && amount > 0) {
+    state.totalPlantsCollected += amount
+
+    if (
+      state.totalPlantsCollected >= 5 &&
+      !state.puddlesMessageShown
+    ) {
+      state.puddlesMessageShown = true
+
+      addMessage(
+        "You've found puddles of water. They should keep you alive for a while",
+        true
+      )
+    }
+  }
+
   if (
     resource === 'wood' &&
     newAmount >= DIGGING_STICK_WOOD_COST &&
@@ -105,7 +124,7 @@ export function modifyResource(
     state.discoveries.woodenClub = true
 
     addMessage(
-      '...Perhaps you could make a digging tool or a wooden club out of the branches?',
+      '...Perhaps you could craft wooden tools?',
       true
     )
   }
@@ -327,7 +346,7 @@ export function explorePlains(): boolean {
     unlockLocation('forest')
 
     addMessage(
-      'A couple of white trees appear on the horizon. Perhaps there is more to discover beyond the plains.',
+      'A couple of white trees appear on the horizon.',
       true
     )
 
@@ -342,7 +361,7 @@ export function explorePlains(): boolean {
     unlockLocation('quarry')
 
     addMessage(
-      'In the distance, you notice a rocky outcrop emerging from the grass. It might be a good place to find stone.',
+      'In the distance, you notice a rocky outcrop emerging from the grass.',
       true
     )
 
