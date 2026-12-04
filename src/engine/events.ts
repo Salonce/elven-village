@@ -6,7 +6,7 @@ import {
   getPlantGatherAmount,
 } from './state'
 
-const GATHER_COOLDOWN = import.meta.env.DEV ? 50 : 5000
+const GATHER_COOLDOWN = import.meta.env.DEV ? 50 : 500
 
 let nextGatherTime = 0
 
