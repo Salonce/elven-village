@@ -79,6 +79,7 @@ export function Locations(): string {
   const visibleLocations = getVisibleLocations()
 
   const locationNames: Record<string, string> = {
+    equipment: 'Equipment',
     plains: 'Endless plains',
     forest: 'White grove',
     quarry: 'Rocky outcrop',

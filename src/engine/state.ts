@@ -5,7 +5,12 @@ export interface GameMessage {
   important: boolean
 }
 
-export type LocationId = 'plains' | 'forest' | 'quarry'
+export type LocationId =
+  | 'equipment'
+  | 'plains'
+  | 'forest'
+  | 'quarry'
+
 export type ResourceType = 'plants' | 'wood' | 'stone'
 
 const MAX_MESSAGES = 20
@@ -22,6 +27,10 @@ export const state = {
   currentLocation: 'plains' as LocationId,
 
   locations: {
+    equipment: {
+      visible: true,
+      allowed: true,
+    },
     plains: {
       visible: false,
       allowed: true,

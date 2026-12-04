@@ -39,11 +39,12 @@ document.addEventListener('click', (event) => {
 
   if (!button || button.disabled) return
 
-  // Location selection
+  // Location and equipment selection
 
   const location = button.dataset.location
 
   if (
+    location === 'equipment' ||
     location === 'plains' ||
     location === 'forest' ||
     location === 'quarry'

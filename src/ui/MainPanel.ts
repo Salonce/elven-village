@@ -26,6 +26,8 @@ const styles = `
     text-align: center;
   }
 
+  /* Main panel buttons */
+
   .main-panel-button {
     position: relative;
     overflow: hidden;
@@ -119,6 +121,80 @@ const styles = `
     z-index: 1;
   }
 
+  /* Equipment inventory */
+
+  .equipment-panel {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .equipment-title {
+    margin: 0;
+    color: #555555;
+
+    font-family: Georgia, serif;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  .equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    width: 100%;
+  }
+
+  .equipment-item {
+    box-sizing: border-box;
+    min-height: 78px;
+    padding: 10px 6px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    border: 1px solid #e8e8e8;
+    border-radius: 7px;
+
+    background: #ffffff;
+    color: #555555;
+  }
+
+  .equipment-item-name {
+    font-family: Georgia, serif;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .equipment-item-status {
+    font-size: 10px;
+    color: #999999;
+  }
+
+  .equipment-item.owned {
+    background: #f0f3ed;
+    border-color: #d7e0d0;
+  }
+
+  .equipment-item.owned .equipment-item-status {
+    color: #68755f;
+  }
+
+  .equipment-empty {
+    padding: 18px 8px;
+
+    color: #999999;
+    font-family: Georgia, serif;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
   @media (max-width: 850px) {
     .main-panel {
       width: 100%;
@@ -139,12 +215,71 @@ styleElement.textContent = styles
 document.head.appendChild(styleElement)
 
 export function MainPanel(): string {
-  const progress = getGatherProgress() * 100
-  const gatheringDisabled = !isGatheringAvailable()
-
   let panelContent = ''
 
-  if (state.currentLocation === 'plains') {
+  // Equipment inventory
+
+  if (state.currentLocation === 'equipment') {
+    const equipmentItems = [
+      {
+        id: 'diggingStick',
+        name: 'Digging stick',
+        discovered: state.discoveries.diggingStick,
+        owned: state.equipment.diggingStick,
+      },
+      {
+        id: 'woodenClub',
+        name: 'Wooden club',
+        discovered: state.discoveries.woodenClub,
+        owned: state.equipment.woodenClub,
+      },
+    ]
+
+    const visibleEquipment = equipmentItems.filter(
+      (item) => item.discovered
+    )
+
+    panelContent = `
+      <div class="equipment-panel">
+        <h3 class="equipment-title">
+          Equipment
+        </h3>
+
+        ${
+          visibleEquipment.length > 0
+            ? `
+              <div class="equipment-grid">
+                ${visibleEquipment.map((item) => `
+                  <div class="equipment-item ${
+                    item.owned ? 'owned' : ''
+                  }">
+                    <span class="equipment-item-name">
+                      ${item.name}
+                    </span>
+
+                    <span class="equipment-item-status">
+                      ${item.owned ? 'Crafted' : 'Not crafted'}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            `
+            : `
+              <div class="equipment-empty">
+                You haven't discovered any equipment yet.
+              </div>
+            `
+        }
+      </div>
+    `
+  }
+
+  // Plains
+
+  else if (state.currentLocation === 'plains') {
+    const progress = getGatherProgress() * 100
+    const gatheringDisabled = !isGatheringAvailable()
+
     const explorationCount = state.exploration.plainsExplorationCount
 
     const explorationCosts = [5, 5, 15, 50]
@@ -224,7 +359,14 @@ export function MainPanel(): string {
           : ''
       }
     `
-  } else if (state.currentLocation === 'forest') {
+  }
+
+  // Forest
+
+  else if (state.currentLocation === 'forest') {
+    const progress = getGatherProgress() * 100
+    const gatheringDisabled = !isGatheringAvailable()
+
     panelContent = `
       <button
         class="main-panel-button main-panel-primary-button main-panel-gather-button"
@@ -241,7 +383,14 @@ export function MainPanel(): string {
         </span>
       </button>
     `
-  } else if (state.currentLocation === 'quarry') {
+  }
+
+  // Quarry
+
+  else if (state.currentLocation === 'quarry') {
+    const progress = getGatherProgress() * 100
+    const gatheringDisabled = !isGatheringAvailable()
+
     panelContent = `
       <button
         class="main-panel-button main-panel-primary-button main-panel-gather-button"
