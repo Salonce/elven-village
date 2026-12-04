@@ -1,5 +1,6 @@
 
 import {
+  state,
   increaseResource,
   addMessage,
   getPlantGatherAmount,
@@ -17,8 +18,15 @@ function startGathering(): void {
   nextGatherTime = Date.now() + GATHER_COOLDOWN
 }
 
+
+// Gather plants
+
 export function gatherPlants(): boolean {
   if (!canGather()) {
+    return false
+  }
+
+  if (state.currentLocation !== 'plains') {
     return false
   }
 
@@ -37,8 +45,15 @@ export function gatherPlants(): boolean {
   return true
 }
 
+
+// Gather wood
+
 export function gatherWood(): boolean {
   if (!canGather()) {
+    return false
+  }
+
+  if (state.currentLocation !== 'forest') {
     return false
   }
 
@@ -50,6 +65,32 @@ export function gatherWood(): boolean {
 
   return true
 }
+
+
+// Gather stone
+
+export function gatherStone(): boolean {
+  if (!canGather()) {
+    return false
+  }
+
+  if (state.currentLocation !== 'quarry') {
+    return false
+  }
+
+  increaseResource('stone', 1)
+
+  addMessage(
+    'You pick up a suitable piece of stone from the rocky ground.'
+  )
+
+  startGathering()
+
+  return true
+}
+
+
+// Gathering progress
 
 export function getGatherProgress(): number {
   if (nextGatherTime === 0) return 1

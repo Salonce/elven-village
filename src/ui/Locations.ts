@@ -78,9 +78,10 @@ document.head.appendChild(styleElement)
 export function Locations(): string {
   const visibleLocations = getVisibleLocations()
 
-  const locationNames = {
+  const locationNames: Record<string, string> = {
     plains: 'Endless plains',
     forest: 'White grove',
+    quarry: 'Rocky outcrop',
   }
 
   return `
@@ -94,7 +95,7 @@ export function Locations(): string {
             data-location="${location}"
             aria-pressed="${state.currentLocation === location}"
           >
-            ${locationNames[location]}
+            ${locationNames[location] ?? location}
           </button>
         `).join('')}
       </div>

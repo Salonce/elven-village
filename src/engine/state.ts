@@ -5,8 +5,8 @@ export interface GameMessage {
   important: boolean
 }
 
-export type LocationId = 'plains' | 'forest'
-export type ResourceType = 'plants' | 'wood'
+export type LocationId = 'plains' | 'forest' | 'quarry'
+export type ResourceType = 'plants' | 'wood' | 'stone'
 
 const MAX_MESSAGES = 20
 const DIGGING_STICK_WOOD_COST = 3
@@ -15,6 +15,7 @@ export const state = {
   resources: {
     plants: 0,
     wood: 0,
+    stone: 0,
   },
 
   currentLocation: 'plains' as LocationId,
@@ -25,6 +26,10 @@ export const state = {
       allowed: true,
     },
     forest: {
+      visible: false,
+      allowed: false,
+    },
+    quarry: {
       visible: false,
       allowed: false,
     },
@@ -41,6 +46,8 @@ export const state = {
   discoveries: {
     fire: false,
     diggingStick: false,
+    trees: false,
+    quarry: false,
   },
 
   world: {
@@ -75,8 +82,6 @@ export function modifyResource(
   }
 
   state.resources[resource] = newAmount
-
-  // Discover the digging stick idea after collecting 3 wood.
 
   if (
     resource === 'wood' &&
@@ -135,7 +140,9 @@ export function unlockLocation(location: LocationId): void {
 }
 
 export function getVisibleLocations(): LocationId[] {
-  return (Object.keys(state.locations) as LocationId[]).filter(
+  return (
+    Object.keys(state.locations) as LocationId[]
+  ).filter(
     (location) => state.locations[location].visible
   )
 }
@@ -202,7 +209,6 @@ export function eatPlants(): boolean {
 
 // Equipment: Digging stick
 
-
 export function constructDiggingStick(): boolean {
   if (state.currentLocation !== 'plains') return false
   if (!state.discoveries.diggingStick) return false
@@ -215,9 +221,9 @@ export function constructDiggingStick(): boolean {
   state.equipment.diggingStick = true
 
   addMessage(
-  "You run around and scream 'Eureka!' as you successfully 'construct' a digging stick! No one can hear you, for the plains are still empty.",
-  true
-)
+    "You run in circles and scream 'Eureka!' after successful construction of a digging stick.",
+    true
+  )
 
   return true
 }
@@ -233,22 +239,36 @@ export function getPlantGatherAmount(): number {
 // Exploration
 
 export function explorePlains(): boolean {
-  const EXPLORE_COST = 5
-
   if (!state.unlocks.explorePlains) {
     return false
   }
 
-  if (!decreaseResource('plants', EXPLORE_COST)) {
+  const explorationCount =
+    state.exploration.plainsExplorationCount
+
+  // Four explorations in total.
+
+  if (explorationCount >= 4) {
+    return false
+  }
+
+  // First and second: 5 plants.
+  // Third: 15 plants.
+  // Fourth: 50 plants.
+
+  const explorationCosts = [5, 5, 15, 50]
+  const cost = explorationCosts[explorationCount]
+
+  if (!decreaseResource('plants', cost)) {
     return false
   }
 
   state.exploration.plainsExplorationCount++
   state.exploration.plainsAttempted = true
 
-  // First exploration
+  // First exploration: nothing found.
 
-  if (state.exploration.plainsExplorationCount === 1) {
+  if (explorationCount === 0) {
     addMessage(
       "You've wandered around and found more of nothing.",
       true
@@ -257,28 +277,37 @@ export function explorePlains(): boolean {
     return true
   }
 
-  // Second exploration: discover the forest
+  // Third exploration: discover the forest.
 
-  if (state.exploration.plainsExplorationCount === 2) {
-    if (!state.locations.forest.allowed) {
-      unlockLocation('forest')
+  if (explorationCount === 1) {
+    state.discoveries.trees = true
 
-      addMessage(
-        'A couple of white trees appear on the horizon.',
-        true
-      )
-    }
+    unlockLocation('forest')
+
+    addMessage(
+      'A couple of white trees appear on the horizon. Perhaps there is more to discover beyond the plains.',
+      true
+    )
 
     return true
   }
 
-  // Further explorations
+  // Fourth exploration: discover the quarry.
 
-  addMessage(
-    'You explore the plains, but find nothing new.'
-  )
+  if (explorationCount === 2) {
+    state.discoveries.quarry = true
 
-  return true
+    unlockLocation('quarry')
+
+    addMessage(
+      'In the distance, you notice a rocky outcrop emerging from the grass. It might be a good place to find stone.',
+      true
+    )
+
+    return true
+  }
+
+  return false
 }
 
 

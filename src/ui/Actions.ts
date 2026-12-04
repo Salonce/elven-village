@@ -145,6 +145,12 @@ export function Actions(): string {
   let actionButtons = ''
 
   if (state.currentLocation === 'plains') {
+    const explorationCount = state.exploration.plainsExplorationCount
+
+    const explorationCosts = [5, 5, 15, 50]
+    const canExplore = explorationCount < 4
+    const explorationCost = explorationCosts[explorationCount]
+
     actionButtons = `
       <button
         class="action-button primary-action gather-button"
@@ -168,29 +174,20 @@ export function Actions(): string {
           ${state.resources.plants < 3 ? 'disabled' : ''}
         >
           <span>Recover</span>
-
-          <span class="action-cost">
-            3 plants
-          </span>
+          <span class="action-cost">3 plants</span>
         </button>
       ` : ''}
 
-      ${state.unlocks.explorePlains ? `
+      ${state.unlocks.explorePlains && canExplore ? `
         <button
           class="action-button secondary-action"
           data-action="explore-plains"
-          ${state.resources.plants < 5 ? 'disabled' : ''}
+          ${state.resources.plants < explorationCost ? 'disabled' : ''}
         >
-          <span>
-            ${
-              state.exploration.plainsAttempted
-                ? 'Explore the plains (again...)'
-                : 'Explore the plains'
-            }
-          </span>
+          <span>Explore the plains</span>
 
           <span class="action-cost">
-            5 plants
+            ${explorationCost} plants
           </span>
         </button>
       ` : ''}
@@ -205,10 +202,7 @@ export function Actions(): string {
               ${state.resources.wood < 3 ? 'disabled' : ''}
             >
               <span>Digging stick</span>
-
-              <span class="action-cost">
-                3 wood
-              </span>
+              <span class="action-cost">3 wood</span>
             </button>
           `
           : ''
@@ -227,6 +221,23 @@ export function Actions(): string {
         <span class="action-content">
           <span class="action-name">
             Collect wood
+          </span>
+        </span>
+      </button>
+    `
+  } else if (state.currentLocation === 'quarry') {
+    actionButtons = `
+      <button
+        class="action-button primary-action gather-button"
+        data-action="gather-stone"
+        style="--progress: ${progress}%"
+        ${gatheringDisabled ? 'disabled' : ''}
+      >
+        <span class="button-progress"></span>
+
+        <span class="action-content">
+          <span class="action-name">
+            Gather stones
           </span>
         </span>
       </button>
