@@ -8,7 +8,7 @@ const styles = `
     align-items: center;
     gap: 18px;
 
-    width: 210px;
+    width: 280px;
     min-height: 40px;
   }
 
@@ -61,6 +61,12 @@ export function Resources(): string {
         <span class="resource-icon">🪵</span>
         <span class="resource-name">Wood</span>
         <span class="resource-value">${state.resources.wood}</span>
+      </div>
+
+      <div class="resource-item">
+        <span class="resource-icon">🪨</span>
+        <span class="resource-name">Stone</span>
+        <span class="resource-value">${state.resources.stone}</span>
       </div>
     </footer>
   `

@@ -6,16 +6,16 @@ import {
   selectLocation,
   eatPlants,
   explorePlains,
+  constructDiggingStick,
 } from './engine/state'
 
 import {
   gatherPlants,
   gatherWood,
+  gatherStone,
   getGatherProgress,
   isGatheringAvailable,
 } from './engine/events'
-
-import { constructDiggingStick } from './engine/state'
 
 import { render } from './render'
 
@@ -67,6 +67,10 @@ document.addEventListener('click', (event) => {
       actionSucceeded = gatherWood()
       break
 
+    case 'gather-stone':
+      actionSucceeded = gatherStone()
+      break
+
     case 'eat-plants':
       actionSucceeded = eatPlants()
       break
@@ -92,7 +96,7 @@ document.addEventListener('click', (event) => {
 
 setInterval(() => {
   const gatherButtons = document.querySelectorAll<HTMLButtonElement>(
-    '[data-action="gather"], [data-action="gather-wood"]'
+    '[data-action="gather"], [data-action="gather-wood"], [data-action="gather-stone"]'
   )
 
   const progress = getGatherProgress() * 100

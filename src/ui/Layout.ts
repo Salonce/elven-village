@@ -1,6 +1,6 @@
 
 import { Messages } from './Messages'
-import { Actions } from './Actions'
+import { Actions } from './MainPanel'
 import { Locations } from './Locations'
 import { Resources } from './Resources'
 

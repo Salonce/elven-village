@@ -285,7 +285,7 @@ export function explorePlains(): boolean {
     unlockLocation('forest')
 
     addMessage(
-      'A couple of white trees appear on the horizon. Perhaps there is more to discover beyond the plains.',
+      'A couple of white trees appear on the horizon.',
       true
     )
 
@@ -300,7 +300,7 @@ export function explorePlains(): boolean {
     unlockLocation('quarry')
 
     addMessage(
-      'In the distance, you notice a rocky outcrop emerging from the grass. It might be a good place to find stone.',
+      'In the distance, you notice a rocky outcrop emerging from the grass.',
       true
     )
 
