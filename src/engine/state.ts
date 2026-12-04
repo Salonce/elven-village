@@ -28,8 +28,8 @@ export const state = {
 
   locations: {
     equipment: {
-      visible: true,
-      allowed: true,
+      visible: false,
+      allowed: false,
     },
     plains: {
       visible: false,
@@ -153,9 +153,16 @@ export function unlockLocation(location: LocationId): void {
 }
 
 export function getVisibleLocations(): LocationId[] {
-  return (
-    Object.keys(state.locations) as LocationId[]
-  ).filter(
+  const hasCraftedEquipment =
+    state.equipment.diggingStick ||
+    state.equipment.woodenClub
+
+  if (hasCraftedEquipment) {
+    state.locations.equipment.visible = true
+    state.locations.equipment.allowed = true
+  }
+
+  return (Object.keys(state.locations) as LocationId[]).filter(
     (location) => state.locations[location].visible
   )
 }
