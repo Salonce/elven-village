@@ -7,6 +7,7 @@ import {
 } from './state'
 
 const GATHER_COOLDOWN = import.meta.env.DEV ? 50 : 500
+//lowered from 5000 to 500 for testing purposes
 
 let nextGatherTime = 0
 
